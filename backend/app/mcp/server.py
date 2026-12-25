@@ -63,7 +63,8 @@ def build_mcp_asgi_app() -> MCPBearerAuthMiddleware:
     raw_mcp_app = fresh_mcp.streamable_http_app(
         streamable_http_path="/",
         transport_security=transport_security,
-        session_idle_timeout=1800,
+        stateless_http=True,
+        json_response=True,
     )
     return MCPBearerAuthMiddleware(
         app=raw_mcp_app,
