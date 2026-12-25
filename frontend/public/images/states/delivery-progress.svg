@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110" fill="none" role="img" aria-label="Delivery progress illustration">
+  <rect width="360" height="110" rx="22" fill="#FFF8F0" stroke="#EFE2D3" stroke-width="1.5"/>
+  <!-- Route arc -->
+  <path d="M52 72C112 34 248 34 308 72" stroke="#FDBA74" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 8"/>
+  <path d="M52 72C94 46 146 39 188 45" stroke="#EA580C" stroke-width="4" stroke-linecap="round"/>
+  <!-- Kitchen pin -->
+  <circle cx="52" cy="72" r="16" fill="#1C1917"/>
+  <path d="M44 75C44 70.5817 47.5817 67 52 67C56.4183 67 60 70.5817 60 75H44Z" fill="#FFF8F0"/>
+  <rect x="42" y="77" width="20" height="2.5" rx="1.25" fill="#FFF8F0"/>
+  <!-- Moving rider scooter badge -->
+  <g transform="translate(162 24)">
+    <rect x="0" y="0" width="52" height="36" rx="12" fill="#EA580C"/>
+    <circle cx="16" cy="25" r="5" fill="#1C1917" stroke="#FFF8F0" stroke-width="2"/>
+    <circle cx="38" cy="25" r="5" fill="#1C1917" stroke="#FFF8F0" stroke-width="2"/>
+    <path d="M16 18H29L33 11H38" stroke="#FFF8F0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="11" y="9" width="12" height="9" rx="2.5" fill="#FDE68A"/>
+  </g>
+  <!-- Destination home pin -->
+  <circle cx="308" cy="72" r="16" fill="#059669"/>
+  <path d="M300 72L308 65L316 72V79H300V72Z" fill="#FFFFFF"/>
+  <!-- Small caption dots -->
+  <rect x="34" y="94" width="36" height="4" rx="2" fill="#D6C9B8"/>
+  <rect x="290" y="94" width="36" height="4" rx="2" fill="#A7F3D0"/>
+</svg>

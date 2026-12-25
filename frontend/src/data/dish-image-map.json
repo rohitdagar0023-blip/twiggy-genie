@@ -1,0 +1,1181 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetFacts": {
+    "restaurantsCount": 120,
+    "dishesCount": 3000,
+    "uniqueCuisinesCount": 8,
+    "uniqueBaseDishNamesCount": 46,
+    "comboVariantCount": 609,
+    "datasetContainsImageUrls": false
+  },
+  "policies": {
+    "localAssetsOnly": true,
+    "allowLlmSuppliedUrls": false,
+    "allowExternalFallbackUrls": false,
+    "allowInventedRestaurantLogos": false,
+    "allowInventedRestaurantInteriors": false,
+    "comboRepresentsMainDishOnly": true
+  },
+  "defaultFallback": {
+    "path": "/images/dishes/default-food.jpg",
+    "alt": "Prepared dish (representative default food photograph)",
+    "imageType": "default_fallback",
+    "verified": true,
+    "status": "verified"
+  },
+  "overrides": {},
+  "cuisines": {
+    "Biryani": {
+      "cuisine": "Biryani",
+      "slug": "biryani",
+      "path": "/images/cuisines/biryani.jpg",
+      "alt": "Biryani cuisine dishes (representative cuisine photograph)",
+      "restaurantCount": 14,
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    "Chinese": {
+      "cuisine": "Chinese",
+      "slug": "chinese",
+      "path": "/images/cuisines/chinese.jpg",
+      "alt": "Chinese cuisine dishes (representative cuisine photograph)",
+      "restaurantCount": 15,
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    "Desserts": {
+      "cuisine": "Desserts",
+      "slug": "desserts",
+      "path": "/images/cuisines/desserts.jpg",
+      "alt": "Desserts cuisine dishes (representative cuisine photograph)",
+      "restaurantCount": 13,
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    "Healthy": {
+      "cuisine": "Healthy",
+      "slug": "healthy",
+      "path": "/images/cuisines/healthy.jpg",
+      "alt": "Healthy cuisine dishes (representative cuisine photograph)",
+      "restaurantCount": 15,
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    "North Indian": {
+      "cuisine": "North Indian",
+      "slug": "north-indian",
+      "path": "/images/cuisines/north-indian.jpg",
+      "alt": "North Indian cuisine dishes (representative cuisine photograph)",
+      "restaurantCount": 15,
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    "Seafood": {
+      "cuisine": "Seafood",
+      "slug": "seafood",
+      "path": "/images/cuisines/seafood.jpg",
+      "alt": "Seafood cuisine dishes (representative cuisine photograph)",
+      "restaurantCount": 15,
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    "South Indian": {
+      "cuisine": "South Indian",
+      "slug": "south-indian",
+      "path": "/images/cuisines/south-indian.jpg",
+      "alt": "South Indian cuisine dishes (representative cuisine photograph)",
+      "restaurantCount": 18,
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    "Street Food": {
+      "cuisine": "Street Food",
+      "slug": "street-food",
+      "path": "/images/cuisines/street-food.jpg",
+      "alt": "Street Food cuisine dishes (representative cuisine photograph)",
+      "restaurantCount": 15,
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    }
+  },
+  "dishes": {
+    "Aloo Paratha": {
+      "baseName": "Aloo Paratha",
+      "slug": "aloo-paratha",
+      "cuisine": "North Indian",
+      "path": "/images/dishes/aloo-paratha.jpg",
+      "cuisineFallbackPath": "/images/cuisines/north-indian.jpg",
+      "alt": "Aloo Paratha (North Indian)",
+      "comboAlt": "Representative photograph of Aloo Paratha — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 45,
+      "comboVariants": 10,
+      "variantBreakdown": {
+        "base": 14,
+        "combo": 10,
+        "large": 7,
+        "regular": 6,
+        "special": 8
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Bhel Puri": {
+      "baseName": "Bhel Puri",
+      "slug": "bhel-puri",
+      "cuisine": "Street Food",
+      "path": "/images/dishes/bhel-puri.jpg",
+      "cuisineFallbackPath": "/images/cuisines/street-food.jpg",
+      "alt": "Bhel Puri (Street Food)",
+      "comboAlt": "Representative photograph of Bhel Puri — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 64,
+      "comboVariants": 14,
+      "variantBreakdown": {
+        "base": 15,
+        "combo": 14,
+        "large": 15,
+        "regular": 10,
+        "special": 10
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Butter Chicken": {
+      "baseName": "Butter Chicken",
+      "slug": "butter-chicken",
+      "cuisine": "North Indian",
+      "path": "/images/dishes/butter-chicken.jpg",
+      "cuisineFallbackPath": "/images/cuisines/north-indian.jpg",
+      "alt": "Butter Chicken (North Indian)",
+      "comboAlt": "Representative photograph of Butter Chicken — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 44,
+      "comboVariants": 9,
+      "variantBreakdown": {
+        "base": 10,
+        "combo": 9,
+        "large": 10,
+        "regular": 5,
+        "special": 10
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Chettinad Chicken": {
+      "baseName": "Chettinad Chicken",
+      "slug": "chettinad-chicken",
+      "cuisine": "South Indian",
+      "path": "/images/dishes/chettinad-chicken.jpg",
+      "cuisineFallbackPath": "/images/cuisines/south-indian.jpg",
+      "alt": "Chettinad Chicken (South Indian)",
+      "comboAlt": "Representative photograph of Chettinad Chicken — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 62,
+      "comboVariants": 15,
+      "variantBreakdown": {
+        "base": 18,
+        "combo": 15,
+        "large": 10,
+        "regular": 6,
+        "special": 13
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Chicken Kathi Roll": {
+      "baseName": "Chicken Kathi Roll",
+      "slug": "chicken-kathi-roll",
+      "cuisine": "Street Food",
+      "path": "/images/dishes/chicken-kathi-roll.jpg",
+      "cuisineFallbackPath": "/images/cuisines/street-food.jpg",
+      "alt": "Chicken Kathi Roll (Street Food)",
+      "comboAlt": "Representative photograph of Chicken Kathi Roll — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 62,
+      "comboVariants": 13,
+      "variantBreakdown": {
+        "base": 19,
+        "combo": 13,
+        "large": 11,
+        "regular": 15,
+        "special": 4
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Chilli Paneer": {
+      "baseName": "Chilli Paneer",
+      "slug": "chilli-paneer",
+      "cuisine": "Chinese",
+      "path": "/images/dishes/chilli-paneer.jpg",
+      "cuisineFallbackPath": "/images/cuisines/chinese.jpg",
+      "alt": "Chilli Paneer (Chinese)",
+      "comboAlt": "Representative photograph of Chilli Paneer — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 63,
+      "comboVariants": 12,
+      "variantBreakdown": {
+        "base": 18,
+        "combo": 12,
+        "large": 13,
+        "regular": 8,
+        "special": 12
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Chocolate Brownie": {
+      "baseName": "Chocolate Brownie",
+      "slug": "chocolate-brownie",
+      "cuisine": "Desserts",
+      "path": "/images/dishes/chocolate-brownie.jpg",
+      "cuisineFallbackPath": "/images/cuisines/desserts.jpg",
+      "alt": "Chocolate Brownie (Desserts)",
+      "comboAlt": "Representative photograph of Chocolate Brownie — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 63,
+      "comboVariants": 13,
+      "variantBreakdown": {
+        "base": 11,
+        "combo": 13,
+        "large": 10,
+        "regular": 12,
+        "special": 17
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Chole Bhature": {
+      "baseName": "Chole Bhature",
+      "slug": "chole-bhature",
+      "cuisine": "North Indian",
+      "path": "/images/dishes/chole-bhature.jpg",
+      "cuisineFallbackPath": "/images/cuisines/north-indian.jpg",
+      "alt": "Chole Bhature (North Indian)",
+      "comboAlt": "Representative photograph of Chole Bhature — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 47,
+      "comboVariants": 14,
+      "variantBreakdown": {
+        "base": 14,
+        "combo": 14,
+        "large": 5,
+        "regular": 8,
+        "special": 6
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Crab Masala": {
+      "baseName": "Crab Masala",
+      "slug": "crab-masala",
+      "cuisine": "Seafood",
+      "path": "/images/dishes/crab-masala.jpg",
+      "cuisineFallbackPath": "/images/cuisines/seafood.jpg",
+      "alt": "Crab Masala (Seafood)",
+      "comboAlt": "Representative photograph of Crab Masala — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 99,
+      "comboVariants": 22,
+      "variantBreakdown": {
+        "base": 20,
+        "combo": 22,
+        "large": 19,
+        "regular": 13,
+        "special": 25
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Dabeli": {
+      "baseName": "Dabeli",
+      "slug": "dabeli",
+      "cuisine": "Street Food",
+      "path": "/images/dishes/dabeli.jpg",
+      "cuisineFallbackPath": "/images/cuisines/street-food.jpg",
+      "alt": "Dabeli (Street Food)",
+      "comboAlt": "Representative photograph of Dabeli — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 62,
+      "comboVariants": 13,
+      "variantBreakdown": {
+        "base": 17,
+        "combo": 13,
+        "large": 14,
+        "regular": 12,
+        "special": 6
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Dal Makhani": {
+      "baseName": "Dal Makhani",
+      "slug": "dal-makhani",
+      "cuisine": "North Indian",
+      "path": "/images/dishes/dal-makhani.jpg",
+      "cuisineFallbackPath": "/images/cuisines/north-indian.jpg",
+      "alt": "Dal Makhani (North Indian)",
+      "comboAlt": "Representative photograph of Dal Makhani — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 49,
+      "comboVariants": 6,
+      "variantBreakdown": {
+        "base": 24,
+        "combo": 6,
+        "large": 3,
+        "regular": 8,
+        "special": 8
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Egg Biryani": {
+      "baseName": "Egg Biryani",
+      "slug": "egg-biryani",
+      "cuisine": "Biryani",
+      "path": "/images/dishes/egg-biryani.jpg",
+      "cuisineFallbackPath": "/images/cuisines/biryani.jpg",
+      "alt": "Egg Biryani (Biryani)",
+      "comboAlt": "Representative photograph of Egg Biryani — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 69,
+      "comboVariants": 12,
+      "variantBreakdown": {
+        "base": 13,
+        "combo": 12,
+        "large": 12,
+        "regular": 15,
+        "special": 17
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Egg Fried Rice": {
+      "baseName": "Egg Fried Rice",
+      "slug": "egg-fried-rice",
+      "cuisine": "Chinese",
+      "path": "/images/dishes/egg-fried-rice.jpg",
+      "cuisineFallbackPath": "/images/cuisines/chinese.jpg",
+      "alt": "Egg Fried Rice (Chinese)",
+      "comboAlt": "Representative photograph of Egg Fried Rice — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 61,
+      "comboVariants": 14,
+      "variantBreakdown": {
+        "base": 16,
+        "combo": 14,
+        "large": 11,
+        "regular": 11,
+        "special": 9
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Fish Fry": {
+      "baseName": "Fish Fry",
+      "slug": "fish-fry",
+      "cuisine": "Seafood",
+      "path": "/images/dishes/fish-fry.jpg",
+      "cuisineFallbackPath": "/images/cuisines/seafood.jpg",
+      "alt": "Fish Fry (Seafood)",
+      "comboAlt": "Representative photograph of Fish Fry — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 93,
+      "comboVariants": 21,
+      "variantBreakdown": {
+        "base": 14,
+        "combo": 21,
+        "large": 19,
+        "regular": 23,
+        "special": 16
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Fruit Custard": {
+      "baseName": "Fruit Custard",
+      "slug": "fruit-custard",
+      "cuisine": "Desserts",
+      "path": "/images/dishes/fruit-custard.jpg",
+      "cuisineFallbackPath": "/images/cuisines/desserts.jpg",
+      "alt": "Fruit Custard (Desserts)",
+      "comboAlt": "Representative photograph of Fruit Custard — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 63,
+      "comboVariants": 11,
+      "variantBreakdown": {
+        "base": 11,
+        "combo": 11,
+        "large": 10,
+        "regular": 19,
+        "special": 12
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Grilled Chicken Bowl": {
+      "baseName": "Grilled Chicken Bowl",
+      "slug": "grilled-chicken-bowl",
+      "cuisine": "Healthy",
+      "path": "/images/dishes/grilled-chicken-bowl.jpg",
+      "cuisineFallbackPath": "/images/cuisines/healthy.jpg",
+      "alt": "Grilled Chicken Bowl (Healthy)",
+      "comboAlt": "Representative photograph of Grilled Chicken Bowl — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 78,
+      "comboVariants": 16,
+      "variantBreakdown": {
+        "base": 18,
+        "combo": 16,
+        "large": 15,
+        "regular": 14,
+        "special": 15
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Gulab Jamun": {
+      "baseName": "Gulab Jamun",
+      "slug": "gulab-jamun",
+      "cuisine": "Desserts",
+      "path": "/images/dishes/gulab-jamun.jpg",
+      "cuisineFallbackPath": "/images/cuisines/desserts.jpg",
+      "alt": "Gulab Jamun (Desserts)",
+      "comboAlt": "Representative photograph of Gulab Jamun — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 71,
+      "comboVariants": 16,
+      "variantBreakdown": {
+        "base": 19,
+        "combo": 16,
+        "large": 10,
+        "regular": 16,
+        "special": 10
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Hyderabadi Chicken Biryani": {
+      "baseName": "Hyderabadi Chicken Biryani",
+      "slug": "hyderabadi-chicken-biryani",
+      "cuisine": "Biryani",
+      "path": "/images/dishes/hyderabadi-chicken-biryani.jpg",
+      "cuisineFallbackPath": "/images/cuisines/biryani.jpg",
+      "alt": "Hyderabadi Chicken Biryani (Biryani)",
+      "comboAlt": "Representative photograph of Hyderabadi Chicken Biryani — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 73,
+      "comboVariants": 13,
+      "variantBreakdown": {
+        "base": 17,
+        "combo": 13,
+        "large": 17,
+        "regular": 14,
+        "special": 12
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Idli Sambar": {
+      "baseName": "Idli Sambar",
+      "slug": "idli-sambar",
+      "cuisine": "South Indian",
+      "path": "/images/dishes/idli-sambar.jpg",
+      "cuisineFallbackPath": "/images/cuisines/south-indian.jpg",
+      "alt": "Idli Sambar (South Indian)",
+      "comboAlt": "Representative photograph of Idli Sambar — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 62,
+      "comboVariants": 12,
+      "variantBreakdown": {
+        "base": 16,
+        "combo": 12,
+        "large": 12,
+        "regular": 16,
+        "special": 6
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Jeera Rice": {
+      "baseName": "Jeera Rice",
+      "slug": "jeera-rice",
+      "cuisine": "North Indian",
+      "path": "/images/dishes/jeera-rice.jpg",
+      "cuisineFallbackPath": "/images/cuisines/north-indian.jpg",
+      "alt": "Jeera Rice (North Indian)",
+      "comboAlt": "Representative photograph of Jeera Rice — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 50,
+      "comboVariants": 10,
+      "variantBreakdown": {
+        "base": 18,
+        "combo": 10,
+        "large": 14,
+        "regular": 2,
+        "special": 6
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Kadai Paneer": {
+      "baseName": "Kadai Paneer",
+      "slug": "kadai-paneer",
+      "cuisine": "North Indian",
+      "path": "/images/dishes/kadai-paneer.jpg",
+      "cuisineFallbackPath": "/images/cuisines/north-indian.jpg",
+      "alt": "Kadai Paneer (North Indian)",
+      "comboAlt": "Representative photograph of Kadai Paneer — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 48,
+      "comboVariants": 9,
+      "variantBreakdown": {
+        "base": 16,
+        "combo": 9,
+        "large": 3,
+        "regular": 14,
+        "special": 6
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Kung Pao Chicken": {
+      "baseName": "Kung Pao Chicken",
+      "slug": "kung-pao-chicken",
+      "cuisine": "Chinese",
+      "path": "/images/dishes/kung-pao-chicken.jpg",
+      "cuisineFallbackPath": "/images/cuisines/chinese.jpg",
+      "alt": "Kung Pao Chicken (Chinese)",
+      "comboAlt": "Representative photograph of Kung Pao Chicken — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 61,
+      "comboVariants": 15,
+      "variantBreakdown": {
+        "base": 13,
+        "combo": 15,
+        "large": 15,
+        "regular": 10,
+        "special": 8
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Lemon Rice": {
+      "baseName": "Lemon Rice",
+      "slug": "lemon-rice",
+      "cuisine": "South Indian",
+      "path": "/images/dishes/lemon-rice.jpg",
+      "cuisineFallbackPath": "/images/cuisines/south-indian.jpg",
+      "alt": "Lemon Rice (South Indian)",
+      "comboAlt": "Representative photograph of Lemon Rice — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 63,
+      "comboVariants": 10,
+      "variantBreakdown": {
+        "base": 24,
+        "combo": 10,
+        "large": 15,
+        "regular": 7,
+        "special": 7
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Masala Dosa": {
+      "baseName": "Masala Dosa",
+      "slug": "masala-dosa",
+      "cuisine": "South Indian",
+      "path": "/images/dishes/masala-dosa.jpg",
+      "cuisineFallbackPath": "/images/cuisines/south-indian.jpg",
+      "alt": "Masala Dosa (South Indian)",
+      "comboAlt": "Representative photograph of Masala Dosa — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 66,
+      "comboVariants": 10,
+      "variantBreakdown": {
+        "base": 15,
+        "combo": 10,
+        "large": 15,
+        "regular": 12,
+        "special": 14
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Medu Vada": {
+      "baseName": "Medu Vada",
+      "slug": "medu-vada",
+      "cuisine": "South Indian",
+      "path": "/images/dishes/medu-vada.jpg",
+      "cuisineFallbackPath": "/images/cuisines/south-indian.jpg",
+      "alt": "Medu Vada (South Indian)",
+      "comboAlt": "Representative photograph of Medu Vada — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 63,
+      "comboVariants": 14,
+      "variantBreakdown": {
+        "base": 14,
+        "combo": 14,
+        "large": 11,
+        "regular": 11,
+        "special": 13
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Millet Khichdi": {
+      "baseName": "Millet Khichdi",
+      "slug": "millet-khichdi",
+      "cuisine": "Healthy",
+      "path": "/images/dishes/millet-khichdi.jpg",
+      "cuisineFallbackPath": "/images/cuisines/healthy.jpg",
+      "alt": "Millet Khichdi (Healthy)",
+      "comboAlt": "Representative photograph of Millet Khichdi — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 76,
+      "comboVariants": 13,
+      "variantBreakdown": {
+        "base": 16,
+        "combo": 13,
+        "large": 16,
+        "regular": 18,
+        "special": 13
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Mutton Biryani": {
+      "baseName": "Mutton Biryani",
+      "slug": "mutton-biryani",
+      "cuisine": "Biryani",
+      "path": "/images/dishes/mutton-biryani.jpg",
+      "cuisineFallbackPath": "/images/cuisines/biryani.jpg",
+      "alt": "Mutton Biryani (Biryani)",
+      "comboAlt": "Representative photograph of Mutton Biryani — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 68,
+      "comboVariants": 11,
+      "variantBreakdown": {
+        "base": 12,
+        "combo": 11,
+        "large": 17,
+        "regular": 14,
+        "special": 14
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Mysore Masala Dosa": {
+      "baseName": "Mysore Masala Dosa",
+      "slug": "mysore-masala-dosa",
+      "cuisine": "South Indian",
+      "path": "/images/dishes/mysore-masala-dosa.jpg",
+      "cuisineFallbackPath": "/images/cuisines/south-indian.jpg",
+      "alt": "Mysore Masala Dosa (South Indian)",
+      "comboAlt": "Representative photograph of Mysore Masala Dosa — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 67,
+      "comboVariants": 10,
+      "variantBreakdown": {
+        "base": 19,
+        "combo": 10,
+        "large": 11,
+        "regular": 13,
+        "special": 14
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Paneer Biryani": {
+      "baseName": "Paneer Biryani",
+      "slug": "paneer-biryani",
+      "cuisine": "Biryani",
+      "path": "/images/dishes/paneer-biryani.jpg",
+      "cuisineFallbackPath": "/images/cuisines/biryani.jpg",
+      "alt": "Paneer Biryani (Biryani)",
+      "comboAlt": "Representative photograph of Paneer Biryani — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 68,
+      "comboVariants": 20,
+      "variantBreakdown": {
+        "base": 12,
+        "combo": 20,
+        "large": 9,
+        "regular": 13,
+        "special": 14
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Paneer Butter Masala": {
+      "baseName": "Paneer Butter Masala",
+      "slug": "paneer-butter-masala",
+      "cuisine": "North Indian",
+      "path": "/images/dishes/paneer-butter-masala.jpg",
+      "cuisineFallbackPath": "/images/cuisines/north-indian.jpg",
+      "alt": "Paneer Butter Masala (North Indian)",
+      "comboAlt": "Representative photograph of Paneer Butter Masala — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 49,
+      "comboVariants": 11,
+      "variantBreakdown": {
+        "base": 12,
+        "combo": 11,
+        "large": 8,
+        "regular": 11,
+        "special": 7
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Paneer Tikka Salad": {
+      "baseName": "Paneer Tikka Salad",
+      "slug": "paneer-tikka-salad",
+      "cuisine": "Healthy",
+      "path": "/images/dishes/paneer-tikka-salad.jpg",
+      "cuisineFallbackPath": "/images/cuisines/healthy.jpg",
+      "alt": "Paneer Tikka Salad (Healthy)",
+      "comboAlt": "Representative photograph of Paneer Tikka Salad — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 74,
+      "comboVariants": 15,
+      "variantBreakdown": {
+        "base": 14,
+        "combo": 15,
+        "large": 13,
+        "regular": 10,
+        "special": 22
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Pani Puri": {
+      "baseName": "Pani Puri",
+      "slug": "pani-puri",
+      "cuisine": "Street Food",
+      "path": "/images/dishes/pani-puri.jpg",
+      "cuisineFallbackPath": "/images/cuisines/street-food.jpg",
+      "alt": "Pani Puri (Street Food)",
+      "comboAlt": "Representative photograph of Pani Puri — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 61,
+      "comboVariants": 16,
+      "variantBreakdown": {
+        "base": 8,
+        "combo": 16,
+        "large": 13,
+        "regular": 11,
+        "special": 13
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Pav Bhaji": {
+      "baseName": "Pav Bhaji",
+      "slug": "pav-bhaji",
+      "cuisine": "Street Food",
+      "path": "/images/dishes/pav-bhaji.jpg",
+      "cuisineFallbackPath": "/images/cuisines/street-food.jpg",
+      "alt": "Pav Bhaji (Street Food)",
+      "comboAlt": "Representative photograph of Pav Bhaji — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 64,
+      "comboVariants": 11,
+      "variantBreakdown": {
+        "base": 12,
+        "combo": 11,
+        "large": 13,
+        "regular": 14,
+        "special": 14
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Peanut Chikki": {
+      "baseName": "Peanut Chikki",
+      "slug": "peanut-chikki",
+      "cuisine": "Desserts",
+      "path": "/images/dishes/peanut-chikki.jpg",
+      "cuisineFallbackPath": "/images/cuisines/desserts.jpg",
+      "alt": "Peanut Chikki (Desserts)",
+      "comboAlt": "Representative photograph of Peanut Chikki — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 60,
+      "comboVariants": 12,
+      "variantBreakdown": {
+        "base": 8,
+        "combo": 12,
+        "large": 17,
+        "regular": 15,
+        "special": 8
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Prawn Curry": {
+      "baseName": "Prawn Curry",
+      "slug": "prawn-curry",
+      "cuisine": "Seafood",
+      "path": "/images/dishes/prawn-curry.jpg",
+      "cuisineFallbackPath": "/images/cuisines/seafood.jpg",
+      "alt": "Prawn Curry (Seafood)",
+      "comboAlt": "Representative photograph of Prawn Curry — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 92,
+      "comboVariants": 17,
+      "variantBreakdown": {
+        "base": 12,
+        "combo": 17,
+        "large": 19,
+        "regular": 20,
+        "special": 24
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Quinoa Salad": {
+      "baseName": "Quinoa Salad",
+      "slug": "quinoa-salad",
+      "cuisine": "Healthy",
+      "path": "/images/dishes/quinoa-salad.jpg",
+      "cuisineFallbackPath": "/images/cuisines/healthy.jpg",
+      "alt": "Quinoa Salad (Healthy)",
+      "comboAlt": "Representative photograph of Quinoa Salad — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 73,
+      "comboVariants": 11,
+      "variantBreakdown": {
+        "base": 13,
+        "combo": 11,
+        "large": 13,
+        "regular": 21,
+        "special": 15
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Rasmalai": {
+      "baseName": "Rasmalai",
+      "slug": "rasmalai",
+      "cuisine": "Desserts",
+      "path": "/images/dishes/rasmalai.jpg",
+      "cuisineFallbackPath": "/images/cuisines/desserts.jpg",
+      "alt": "Rasmalai (Desserts)",
+      "comboAlt": "Representative photograph of Rasmalai — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 68,
+      "comboVariants": 13,
+      "variantBreakdown": {
+        "base": 16,
+        "combo": 13,
+        "large": 21,
+        "regular": 10,
+        "special": 8
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Rava Upma": {
+      "baseName": "Rava Upma",
+      "slug": "rava-upma",
+      "cuisine": "South Indian",
+      "path": "/images/dishes/rava-upma.jpg",
+      "cuisineFallbackPath": "/images/cuisines/south-indian.jpg",
+      "alt": "Rava Upma (South Indian)",
+      "comboAlt": "Representative photograph of Rava Upma — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 67,
+      "comboVariants": 13,
+      "variantBreakdown": {
+        "base": 20,
+        "combo": 13,
+        "large": 15,
+        "regular": 7,
+        "special": 12
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Rogan Josh": {
+      "baseName": "Rogan Josh",
+      "slug": "rogan-josh",
+      "cuisine": "North Indian",
+      "path": "/images/dishes/rogan-josh.jpg",
+      "cuisineFallbackPath": "/images/cuisines/north-indian.jpg",
+      "alt": "Rogan Josh (North Indian)",
+      "comboAlt": "Representative photograph of Rogan Josh — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 43,
+      "comboVariants": 8,
+      "variantBreakdown": {
+        "base": 12,
+        "combo": 8,
+        "large": 8,
+        "regular": 6,
+        "special": 9
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Schezwan Fried Rice": {
+      "baseName": "Schezwan Fried Rice",
+      "slug": "schezwan-fried-rice",
+      "cuisine": "Chinese",
+      "path": "/images/dishes/schezwan-fried-rice.jpg",
+      "cuisineFallbackPath": "/images/cuisines/chinese.jpg",
+      "alt": "Schezwan Fried Rice (Chinese)",
+      "comboAlt": "Representative photograph of Schezwan Fried Rice — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 62,
+      "comboVariants": 11,
+      "variantBreakdown": {
+        "base": 18,
+        "combo": 11,
+        "large": 13,
+        "regular": 13,
+        "special": 7
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Sprouts Chaat": {
+      "baseName": "Sprouts Chaat",
+      "slug": "sprouts-chaat",
+      "cuisine": "Healthy",
+      "path": "/images/dishes/sprouts-chaat.jpg",
+      "cuisineFallbackPath": "/images/cuisines/healthy.jpg",
+      "alt": "Sprouts Chaat (Healthy)",
+      "comboAlt": "Representative photograph of Sprouts Chaat — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 74,
+      "comboVariants": 23,
+      "variantBreakdown": {
+        "base": 14,
+        "combo": 23,
+        "large": 10,
+        "regular": 8,
+        "special": 19
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Vada Pav": {
+      "baseName": "Vada Pav",
+      "slug": "vada-pav",
+      "cuisine": "Street Food",
+      "path": "/images/dishes/vada-pav.jpg",
+      "cuisineFallbackPath": "/images/cuisines/street-food.jpg",
+      "alt": "Vada Pav (Street Food)",
+      "comboAlt": "Representative photograph of Vada Pav — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 62,
+      "comboVariants": 9,
+      "variantBreakdown": {
+        "base": 19,
+        "combo": 9,
+        "large": 7,
+        "regular": 10,
+        "special": 17
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Veg Dum Biryani": {
+      "baseName": "Veg Dum Biryani",
+      "slug": "veg-dum-biryani",
+      "cuisine": "Biryani",
+      "path": "/images/dishes/veg-dum-biryani.jpg",
+      "cuisineFallbackPath": "/images/cuisines/biryani.jpg",
+      "alt": "Veg Dum Biryani (Biryani)",
+      "comboAlt": "Representative photograph of Veg Dum Biryani — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 72,
+      "comboVariants": 13,
+      "variantBreakdown": {
+        "base": 16,
+        "combo": 13,
+        "large": 17,
+        "regular": 13,
+        "special": 13
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Veg Hakka Noodles": {
+      "baseName": "Veg Hakka Noodles",
+      "slug": "veg-hakka-noodles",
+      "cuisine": "Chinese",
+      "path": "/images/dishes/veg-hakka-noodles.jpg",
+      "cuisineFallbackPath": "/images/cuisines/chinese.jpg",
+      "alt": "Veg Hakka Noodles (Chinese)",
+      "comboAlt": "Representative photograph of Veg Hakka Noodles — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 63,
+      "comboVariants": 16,
+      "variantBreakdown": {
+        "base": 15,
+        "combo": 16,
+        "large": 12,
+        "regular": 13,
+        "special": 7
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Veg Manchurian": {
+      "baseName": "Veg Manchurian",
+      "slug": "veg-manchurian",
+      "cuisine": "Chinese",
+      "path": "/images/dishes/veg-manchurian.jpg",
+      "cuisineFallbackPath": "/images/cuisines/chinese.jpg",
+      "alt": "Veg Manchurian (Chinese)",
+      "comboAlt": "Representative photograph of Veg Manchurian — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 65,
+      "comboVariants": 10,
+      "variantBreakdown": {
+        "base": 10,
+        "combo": 10,
+        "large": 9,
+        "regular": 16,
+        "special": 20
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    },
+    "Veg Thali (Coastal)": {
+      "baseName": "Veg Thali (Coastal)",
+      "slug": "veg-thali-coastal",
+      "cuisine": "Seafood",
+      "path": "/images/dishes/veg-thali-coastal.jpg",
+      "cuisineFallbackPath": "/images/cuisines/seafood.jpg",
+      "alt": "Veg Thali (Coastal) (Seafood)",
+      "comboAlt": "Representative photograph of Veg Thali (Coastal) — does not show all combo accompaniments",
+      "comboDisclosure": "Representative photo of the main dish; actual combo items may vary.",
+      "totalDatasetRows": 91,
+      "comboVariants": 22,
+      "variantBreakdown": {
+        "base": 14,
+        "combo": 22,
+        "large": 14,
+        "regular": 21,
+        "special": 20
+      },
+      "imageType": "dish_photo",
+      "verified": false,
+      "status": "missing"
+    }
+  },
+  "systemAssets": {
+    "brand": [
+      {
+        "filename": "/images/brand/twiggy-logo-mark.svg",
+        "alt": "Twiggy Genie brand mark",
+        "imageType": "brand_asset",
+        "status": "missing"
+      },
+      {
+        "filename": "/images/brand/twiggy-wordmark.svg",
+        "alt": "Twiggy Genie wordmark",
+        "imageType": "brand_asset",
+        "status": "missing"
+      }
+    ],
+    "hero": [
+      {
+        "filename": "/images/hero/genie-hero-table.jpg",
+        "alt": "Assorted Indian dishes prepared for delivery (editorial hero photograph)",
+        "imageType": "hero_photo",
+        "status": "verified"
+      }
+    ],
+    "states": [
+      {
+        "filename": "/images/states/empty-cart.svg",
+        "alt": "Empty cart illustration",
+        "imageType": "state_illustration",
+        "status": "missing"
+      },
+      {
+        "filename": "/images/states/empty-orders.svg",
+        "alt": "No orders yet illustration",
+        "imageType": "state_illustration",
+        "status": "missing"
+      },
+      {
+        "filename": "/images/states/restaurant-closed.svg",
+        "alt": "Restaurant currently closed illustration",
+        "imageType": "state_illustration",
+        "status": "missing"
+      },
+      {
+        "filename": "/images/states/error-state.svg",
+        "alt": "Unable to load content illustration",
+        "imageType": "state_illustration",
+        "status": "missing"
+      }
+    ],
+    "illustrations": [
+      {
+        "filename": "/images/illustrations/genie-concierge.svg",
+        "alt": "Genie AI food concierge illustration",
+        "imageType": "editorial_illustration",
+        "status": "missing"
+      }
+    ]
+  }
+}

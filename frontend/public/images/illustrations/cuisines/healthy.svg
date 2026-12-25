@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Healthy cuisine illustration">
+  <rect width="80" height="80" rx="20" fill="#FFF8F0"/>
+  <circle cx="40" cy="40" r="28" fill="#FDEBD8"/>
+  <!-- Fresh salad bowl with leaf -->
+  <path d="M18 42H62C60 55 51 62 40 62C29 62 20 55 18 42Z" fill="#1C1917"/>
+  <path d="M25 40C25 31 32 27 38 35C36 25 45 20 51 28C55 26 58 33 55 40H25Z" fill="#059669"/>
+  <circle cx="33" cy="36" r="4" fill="#EA580C"/>
+  <circle cx="46" cy="37" r="3.5" fill="#F97316"/>
+</svg>

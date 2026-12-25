@@ -1,116 +1,109 @@
-import crypto from "crypto";
-import fs from "fs/promises";
-import path from "path";
 import type { ChatMessageItem, ChatThread } from "./types";
 
-const STORE_ROOT = path.join(process.cwd(), ".data", "conversations");
-
-function userFilePath(userId: string): string {
-  const digest = crypto.createHash("sha256").update(userId).digest("hex");
-  return path.join(STORE_ROOT, `${digest}.json`);
-}
-
-async function ensureStoreDir(): Promise<void> {
-  await fs.mkdir(STORE_ROOT, { recursive: true, mode: 0o700 });
-}
-
-async function readUserThreads(userId: string): Promise<ChatThread[]> {
-  try {
-    const raw = await fs.readFile(userFilePath(userId), "utf8");
-    const parsed = JSON.parse(raw) as ChatThread[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (err: unknown) {
-    if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
-      return [];
-    }
-    throw err;
-  }
-}
-
-async function writeUserThreads(userId: string, threads: ChatThread[]): Promise<void> {
-  await ensureStoreDir();
-  const target = userFilePath(userId);
-  const tmp = `${target}.${crypto.randomUUID()}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(threads, null, 2), {
-    encoding: "utf8",
-    mode: 0o600,
-  });
-  await fs.rename(tmp, target);
+function getBackendBaseUrl(): string {
+  return (
+    process.env.TWIGGY_BACKEND_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://127.0.0.1:8000"
+  ).replace(/\/+$/, "");
 }
 
 /**
- * Multi-user isolated conversation store keyed strictly by SHA-256(authenticated userId).
- * A user can never read, list, append to, or delete another user's conversations.
+ * Durable multi-user conversation store backed by FastAPI + Supabase PostgreSQL.
+ *
+ * Replaces ephemeral local-disk JSON storage so conversations survive Vercel
+ * serverless cold starts and stay strictly isolated per authenticated bearer token.
  */
-export async function listUserConversations(userId: string): Promise<ChatThread[]> {
-  return readUserThreads(userId);
+async function backendFetch(
+  path: string,
+  bearerToken: string,
+  init?: RequestInit,
+): Promise<Response> {
+  return fetch(`${getBackendBaseUrl()}${path}`, {
+    ...init,
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${bearerToken}`,
+      Accept: "application/json",
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...(init?.headers ?? {}),
+    },
+  });
+}
+
+export async function listUserConversations(bearerToken: string): Promise<ChatThread[]> {
+  const resp = await backendFetch("/api/conversations", bearerToken);
+  if (!resp.ok) {
+    throw new Error(`Failed to list conversations (${resp.status})`);
+  }
+  const data = (await resp.json()) as { threads: ChatThread[] };
+  return Array.isArray(data.threads) ? data.threads : [];
 }
 
 export async function getUserConversation(
-  userId: string,
+  bearerToken: string,
   threadId: string,
 ): Promise<ChatThread | null> {
-  const threads = await readUserThreads(userId);
-  return threads.find((t) => t.id === threadId) ?? null;
+  const resp = await backendFetch(
+    `/api/conversations/${encodeURIComponent(threadId)}`,
+    bearerToken,
+  );
+  if (resp.status === 404) return null;
+  if (!resp.ok) {
+    throw new Error(`Failed to load conversation (${resp.status})`);
+  }
+  return (await resp.json()) as ChatThread;
 }
 
 export async function createUserConversation(
-  userId: string,
+  bearerToken: string,
   title = "New conversation",
 ): Promise<ChatThread> {
-  const threads = await readUserThreads(userId);
-  const thread: ChatThread = {
-    id: crypto.randomUUID(),
-    title: title.slice(0, 60) || "New conversation",
-    createdAt: new Date().toISOString(),
-    messages: [],
-  };
-  await writeUserThreads(userId, [thread, ...threads]);
-  return thread;
+  const resp = await backendFetch("/api/conversations", bearerToken, {
+    method: "POST",
+    body: JSON.stringify({ title: title.slice(0, 60) || "New conversation" }),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to create conversation (${resp.status})`);
+  }
+  return (await resp.json()) as ChatThread;
 }
 
 export async function saveUserConversationMessages(
-  userId: string,
+  bearerToken: string,
   threadId: string,
   messages: ChatMessageItem[],
   title?: string,
 ): Promise<ChatThread> {
-  const threads = await readUserThreads(userId);
-  const idx = threads.findIndex((t) => t.id === threadId);
-  const derivedTitle =
-    title?.trim().slice(0, 60) ||
-    messages.find((m) => m.role === "user")?.content.slice(0, 42) ||
-    "New conversation";
-
-  if (idx === -1) {
-    const created: ChatThread = {
-      id: threadId,
-      title: derivedTitle,
-      createdAt: new Date().toISOString(),
-      messages,
-    };
-    await writeUserThreads(userId, [created, ...threads]);
-    return created;
+  const resp = await backendFetch(
+    `/api/conversations/${encodeURIComponent(threadId)}/messages`,
+    bearerToken,
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        title: title?.trim().slice(0, 60) || undefined,
+        messages,
+      }),
+    },
+  );
+  if (!resp.ok) {
+    throw new Error(`Failed to save conversation messages (${resp.status})`);
   }
-
-  const updated: ChatThread = {
-    ...threads[idx],
-    title: threads[idx].title === "New conversation" ? derivedTitle : threads[idx].title,
-    messages,
-  };
-  const next = [...threads];
-  next[idx] = updated;
-  await writeUserThreads(userId, next);
-  return updated;
+  return (await resp.json()) as ChatThread;
 }
 
 export async function deleteUserConversation(
-  userId: string,
+  bearerToken: string,
   threadId: string,
 ): Promise<boolean> {
-  const threads = await readUserThreads(userId);
-  const filtered = threads.filter((t) => t.id !== threadId);
-  if (filtered.length === threads.length) return false;
-  await writeUserThreads(userId, filtered);
+  const resp = await backendFetch(
+    `/api/conversations/${encodeURIComponent(threadId)}`,
+    bearerToken,
+    { method: "DELETE" },
+  );
+  if (resp.status === 404) return false;
+  if (!resp.ok) {
+    throw new Error(`Failed to delete conversation (${resp.status})`);
+  }
   return true;
 }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Genie AI avatar">
+  <defs>
+    <linearGradient id="genieBg" x1="10" y1="8" x2="72" y2="74" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F97316"/>
+      <stop offset="1" stop-color="#C2410C"/>
+    </linearGradient>
+  </defs>
+  <circle cx="40" cy="40" r="38" fill="url(#genieBg)"/>
+  <circle cx="40" cy="40" r="34" stroke="#FFF8F0" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Minimal warm cloche / genie lamp silhouette -->
+  <path d="M21 48C21 37.5066 29.5066 29 40 29C50.4934 29 59 37.5066 59 48H21Z" fill="#FFF8F0"/>
+  <rect x="17" y="51" width="46" height="5" rx="2.5" fill="#FFF8F0"/>
+  <!-- Subtle friendly eyes inside dome -->
+  <circle cx="33.5" cy="41.5" r="2.5" fill="#1C1917"/>
+  <circle cx="46.5" cy="41.5" r="2.5" fill="#1C1917"/>
+  <path d="M36 45.2C37.2 46.6 42.8 46.6 44 45.2" stroke="#EA580C" stroke-width="2" stroke-linecap="round"/>
+  <!-- Floating golden spark above crown -->
+  <path d="M40 13L42.8 19.2L49 22L42.8 24.8L40 31L37.2 24.8L31 22L37.2 19.2L40 13Z" fill="#FDE68A"/>
+  <circle cx="56" cy="24" r="2.2" fill="#FFF8F0"/>
+  <circle cx="24" cy="27" r="1.6" fill="#FDE68A"/>
+</svg>

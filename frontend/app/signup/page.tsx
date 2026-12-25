@@ -54,8 +54,15 @@ export default function SignupPage() {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-10">
-      <div className="animate-fade-up rounded-3xl border border-[var(--border)] bg-white p-8 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+      <div className="animate-fade-up rounded-3xl border border-[var(--border)] bg-white p-6 shadow-sm sm:p-8">
+        <img
+          src="/images/brand/twiggy-wordmark.svg"
+          alt="Twiggy Genie"
+          width={210}
+          height={42}
+          className="mb-4 h-10 w-auto"
+        />
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-text)]">
           Get started
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink)]">
@@ -68,8 +75,9 @@ export default function SignupPage() {
         <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Full name</label>
+              <label htmlFor="signup-name" className="text-xs font-semibold">Full name</label>
               <input
+                id="signup-name"
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -78,8 +86,9 @@ export default function SignupPage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">City</label>
+              <label htmlFor="signup-city" className="text-xs font-semibold">City</label>
               <select
+                id="signup-city"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm outline-none focus:border-[var(--accent)]"
@@ -95,10 +104,12 @@ export default function SignupPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Email</label>
+              <label htmlFor="signup-email" className="text-xs font-semibold">Email</label>
               <input
+                id="signup-email"
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
@@ -106,10 +117,12 @@ export default function SignupPage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Password (min 8 chars)</label>
+              <label htmlFor="signup-password" className="text-xs font-semibold">Password (min 8 chars)</label>
               <input
+                id="signup-password"
                 type="password"
                 required
+                autoComplete="new-password"
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -121,8 +134,9 @@ export default function SignupPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_140px]">
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Delivery address</label>
+              <label htmlFor="signup-address" className="text-xs font-semibold">Delivery address</label>
               <input
+                id="signup-address"
                 type="text"
                 required
                 value={deliveryAddress}
@@ -132,8 +146,9 @@ export default function SignupPage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Budget (₹)</label>
+              <label htmlFor="signup-budget" className="text-xs font-semibold">Budget (₹)</label>
               <input
+                id="signup-budget"
                 type="number"
                 min={1}
                 value={budget}
@@ -195,7 +210,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            className="min-h-[44px] w-full rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
           >
             {loading ? "Creating account..." : "Create account"}
           </button>

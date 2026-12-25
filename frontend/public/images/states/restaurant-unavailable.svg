@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" fill="none" role="img" aria-label="Restaurant unavailable illustration">
+  <ellipse cx="110" cy="146" rx="72" ry="11" fill="#EFE4D7"/>
+  <circle cx="110" cy="82" r="54" fill="#FFF8F0" stroke="#EFE2D3" stroke-width="2"/>
+  <!-- Storefront body -->
+  <rect x="64" y="72" width="92" height="62" rx="8" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+  <!-- Striped awning -->
+  <path d="M56 72L66 48H154L164 72C164 78 158 82 152 82C146 82 141 78 141 72C141 78 135 82 129 82C123 82 118 78 118 72C118 78 112 82 106 82C100 82 95 78 95 72C95 78 89 82 83 82C77 82 72 78 72 72C72 78 66 82 60 82C56 82 56 76 56 72Z" fill="#EA580C"/>
+  <!-- Closed sign hanging -->
+  <path d="M98 92L110 82L122 92" stroke="#1C1917" stroke-width="2" stroke-linecap="round"/>
+  <rect x="86" y="92" width="48" height="22" rx="6" fill="#1C1917"/>
+  <text x="110" y="106.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.8" fill="#FFF8F0">CLOSED</text>
+  <!-- Clock badge -->
+  <circle cx="162" cy="118" r="15" fill="#FDEBD8" stroke="#EA580C" stroke-width="2.5"/>
+  <path d="M162 111V118L167 121" stroke="#1C1917" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

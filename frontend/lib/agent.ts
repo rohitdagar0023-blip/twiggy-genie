@@ -4,15 +4,23 @@ import { stepCountIs, streamText, type ModelMessage } from "ai";
 import {
   buildGenieSystemPrompt,
   canExecutePlaceOrder,
-} from "./genie-prompt";
-import { connectTwiggyMCP } from "./mcp-client";
+  deriveConversationState,
+  isAnotherOptionRequest,
+  isLessSpicyRequest,
+  selectDiverseRecommendations,
+} from "./genie-prompt.ts";
+import { connectTwiggyMCP } from "./mcp-client.ts";
 import type {
+  CartResponse,
   ChatMessageItem,
   Dish,
+  DishRecommendation,
+  GenieConversationState,
   OrderPreviewResponse,
+  RestaurantSummary,
   ToolTraceEntry,
   UserMe,
-} from "./types";
+} from "./types.ts";
 
 export interface TokenUsageSummary {
   inputTokens: number;
@@ -27,7 +35,10 @@ export type GenieStreamEvent =
   | { type: "tool_error"; trace: ToolTraceEntry }
   | { type: "text_delta"; text: string }
   | { type: "preview"; preview: OrderPreviewResponse }
+  | { type: "restaurants"; restaurants: RestaurantSummary[] }
   | { type: "dishes"; dishes: Dish[] }
+  | { type: "recommendations"; recommendations: DishRecommendation[] }
+  | { type: "state"; state: GenieConversationState }
   | { type: "usage"; usage: TokenUsageSummary }
   | { type: "error"; message: string }
   | { type: "done"; message: ChatMessageItem };
@@ -79,7 +90,9 @@ export interface RunGenieAgentOptions {
   history: ChatMessageItem[];
   latestUserText: string;
   activePreview?: OrderPreviewResponse;
+  activeCart?: CartResponse | null;
   confirmationCount: number;
+  selectedDishIds?: string[];
   sendEvent: (event: GenieStreamEvent) => void;
 }
 
@@ -96,14 +109,41 @@ export async function runGenieAgent(
   const traces: ToolTraceEntry[] = [];
   let assistantText = "";
   let previewEmitted: OrderPreviewResponse | undefined;
+  let restaurantsEmitted: RestaurantSummary[] = [];
   let dishesEmitted: Dish[] = [];
+  let recommendationsEmitted: DishRecommendation[] = [];
+  let latestCart: CartResponse | null = opts.activeCart ?? null;
+  let orderPlacedThisTurn = false;
   let streamError: string | undefined;
+
+  const currentState = deriveConversationState({
+    user: opts.user,
+    history: opts.history,
+    cart: latestCart,
+    activePreview: opts.activePreview,
+    confirmationCount: opts.confirmationCount,
+    selectedDishIds: opts.selectedDishIds,
+  });
+  const wantsAnother = isAnotherOptionRequest(opts.latestUserText);
+  const wantsLessSpicy = isLessSpicyRequest(opts.latestUserText);
+  const excludeDishIds = wantsAnother
+    ? new Set([...currentState.shownDishIds, ...currentState.selectedDishIds])
+    : undefined;
+  const maxSpiceForTurn = wantsLessSpicy
+    ? currentState.lastReferencedDish?.spice_level !== undefined
+      ? Math.max(0, currentState.lastReferencedDish.spice_level - 1)
+      : 1
+    : undefined;
 
   try {
     opts.sendEvent({
       type: "meta",
       threadId: opts.threadId,
       discoveredTools: mcp.toolNames,
+    });
+    opts.sendEvent({
+      type: "state",
+      state: currentState,
     });
 
     const instrumentedTools: typeof mcp.tools = {};
@@ -134,6 +174,7 @@ export async function runGenieAgent(
             totalAmount: opts.activePreview?.total_amount ?? 0,
             confirmationCount: opts.confirmationCount,
             latestUserText: opts.latestUserText,
+            previewGeneratedThisTurn: Boolean(previewEmitted),
           });
           if (!check.allowed) {
             const errTrace: ToolTraceEntry = {
@@ -171,18 +212,36 @@ export async function runGenieAgent(
           let cartUpdated = false;
 
           if (toolName === "search_restaurants" && payload && typeof payload.total === "number") {
+            if (Array.isArray(payload.items)) {
+              const rawItems = payload.items as RestaurantSummary[];
+              const openFirst = [...rawItems].sort(
+                (a, b) => Number(b.is_currently_open) - Number(a.is_currently_open),
+              );
+              restaurantsEmitted = openFirst.slice(0, 4);
+              if (restaurantsEmitted.length > 0) {
+                opts.sendEvent({ type: "restaurants", restaurants: restaurantsEmitted });
+              }
+            }
             outSummary = `${payload.total} restaurant(s) found`;
           } else if (toolName === "get_menu" && payload && Array.isArray(payload.dishes)) {
             const menuDishes = payload.dishes as Dish[];
-            dishesEmitted = menuDishes.slice(0, 6);
+            recommendationsEmitted = selectDiverseRecommendations(menuDishes, {
+              budget: opts.user.profile.default_budget,
+              maxCount: 5,
+              maxSpice: maxSpiceForTurn,
+              excludeDishIds,
+            });
+            dishesEmitted = recommendationsEmitted.map((r) => r.dish);
+            opts.sendEvent({ type: "recommendations", recommendations: recommendationsEmitted });
             opts.sendEvent({ type: "dishes", dishes: dishesEmitted });
-            outSummary = `${menuDishes.length} safe dish(es)`;
+            outSummary = `${menuDishes.length} safe dish(es) · ${recommendationsEmitted.length} diverse pick(s)`;
           } else if (
             (toolName === "add_to_cart" || toolName === "view_cart") &&
             payload &&
             typeof payload.item_count === "number"
           ) {
             cartUpdated = true;
+            latestCart = payload as unknown as CartResponse;
             outSummary = `${payload.item_count} item(s) · ₹${String(payload.subtotal_amount ?? 0)}`;
           } else if (toolName === "preview_order" && payload && payload.confirmation_token) {
             previewEmitted = payload as unknown as OrderPreviewResponse;
@@ -190,6 +249,7 @@ export async function runGenieAgent(
             outSummary = `Total ₹${previewEmitted.total_amount} · ETA ${previewEmitted.eta_minutes}m`;
           } else if (toolName === "place_order" && payload && payload.id) {
             cartUpdated = true;
+            orderPlacedThisTurn = true;
             outSummary = `Order ${String(payload.id).slice(0, 8)} · ${String(payload.status)}`;
           } else if (toolName === "track_order" && payload && payload.status) {
             outSummary = `Status: ${String(payload.status)}`;
@@ -231,9 +291,13 @@ export async function runGenieAgent(
       content: m.content,
     }));
 
+    if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY && process.env.GEMINI_API_KEY) {
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY = process.env.GEMINI_API_KEY;
+    }
+
     const result = streamText({
       model: google(process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"),
-      system: buildGenieSystemPrompt(opts.user),
+      system: buildGenieSystemPrompt(opts.user, currentState),
       messages: modelMessages,
       tools: instrumentedTools,
       stopWhen: stepCountIs(10),
@@ -265,6 +329,31 @@ export async function runGenieAgent(
     await mcp.close().catch(() => {});
   }
 
+  const finalState = deriveConversationState({
+    user: opts.user,
+    history: [
+      ...opts.history,
+      {
+        id: "pending",
+        role: "assistant",
+        content: assistantText,
+        timestamp: new Date().toISOString(),
+        restaurants:
+          restaurantsEmitted.length > 0 ? restaurantsEmitted : undefined,
+        recommendations:
+          recommendationsEmitted.length > 0 ? recommendationsEmitted : undefined,
+        dishes: dishesEmitted.length > 0 ? dishesEmitted : undefined,
+        preview: previewEmitted,
+      },
+    ],
+    cart: latestCart,
+    activePreview: orderPlacedThisTurn ? undefined : (previewEmitted ?? opts.activePreview),
+    confirmationCount: previewEmitted ? 0 : opts.confirmationCount,
+    orderPlacedThisTurn,
+    selectedDishIds: opts.selectedDishIds,
+  });
+  opts.sendEvent({ type: "state", state: finalState });
+
   return {
     id: crypto.randomUUID(),
     role: "assistant",
@@ -273,8 +362,12 @@ export async function runGenieAgent(
       (streamError ? "I could not complete that request." : "Done."),
     timestamp: new Date().toISOString(),
     toolTraces: traces.length > 0 ? traces : undefined,
+    restaurants: restaurantsEmitted.length > 0 ? restaurantsEmitted : undefined,
     dishes: dishesEmitted.length > 0 ? dishesEmitted : undefined,
+    recommendations:
+      recommendationsEmitted.length > 0 ? recommendationsEmitted : undefined,
     preview: previewEmitted,
+    conversationState: finalState,
     error: streamError,
   };
 }

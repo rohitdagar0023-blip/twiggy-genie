@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" fill="none" role="img" aria-label="Network error illustration">
+  <ellipse cx="110" cy="146" rx="68" ry="11" fill="#EFE4D7"/>
+  <circle cx="110" cy="84" r="54" fill="#FEF2F2"/>
+  <!-- Wifi / signal arcs -->
+  <path d="M68 78C91 57 129 57 152 78" stroke="#1C1917" stroke-width="4.5" stroke-linecap="round" opacity="0.28"/>
+  <path d="M82 93C98 79 122 79 138 93" stroke="#1C1917" stroke-width="4.5" stroke-linecap="round" opacity="0.45"/>
+  <circle cx="110" cy="112" r="7" fill="#EA580C"/>
+  <!-- Diagonal slash badge -->
+  <path d="M74 118L146 52" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>
+  <!-- Small alert dot -->
+  <circle cx="154" cy="112" r="14" fill="#DC2626" stroke="#FFFFFF" stroke-width="3"/>
+  <rect x="152" y="104" width="4" height="10" rx="2" fill="#FFFFFF"/>
+  <circle cx="154" cy="118.5" r="2" fill="#FFFFFF"/>
+</svg>

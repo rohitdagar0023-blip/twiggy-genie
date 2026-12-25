@@ -35,11 +35,11 @@ export function CartItem({ item, disabled = false, onUpdateQty, onRemove }: Cart
             disabled={disabled}
             aria-label={`Decrease quantity for ${item.dish_name}`}
             onClick={() => onUpdateQty(item.id, item.quantity - 1)}
-            className="p-1.5 text-[var(--muted)] transition hover:text-[var(--accent)] disabled:opacity-40"
+            className="flex h-9 w-9 items-center justify-center text-[var(--muted)] transition hover:text-[var(--accent)] disabled:opacity-40 sm:h-8 sm:w-8"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="min-w-[1.75rem] text-center text-xs font-semibold">
+          <span className="min-w-[1.75rem] text-center text-xs font-semibold tabular-nums">
             {item.quantity}
           </span>
           <button
@@ -47,7 +47,7 @@ export function CartItem({ item, disabled = false, onUpdateQty, onRemove }: Cart
             disabled={disabled || item.quantity >= 50}
             aria-label={`Increase quantity for ${item.dish_name}`}
             onClick={() => onUpdateQty(item.id, item.quantity + 1)}
-            className="p-1.5 text-[var(--muted)] transition hover:text-[var(--accent)] disabled:opacity-40"
+            className="flex h-9 w-9 items-center justify-center text-[var(--muted)] transition hover:text-[var(--accent)] disabled:opacity-40 sm:h-8 sm:w-8"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -58,7 +58,7 @@ export function CartItem({ item, disabled = false, onUpdateQty, onRemove }: Cart
           disabled={disabled}
           aria-label={`Remove ${item.dish_name}`}
           onClick={() => onRemove(item.id)}
-          className="rounded-lg p-1.5 text-[var(--muted)] transition hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted)] transition hover:bg-red-50 hover:text-red-700 disabled:opacity-40 sm:h-8 sm:w-8"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="North Indian cuisine illustration">
+  <rect width="80" height="80" rx="20" fill="#FFF8F0"/>
+  <circle cx="40" cy="40" r="28" fill="#FDEBD8"/>
+  <!-- Copper handi bowl with curry + naan edge -->
+  <path d="M16 40H64C64 54 53 62 40 62C27 62 16 54 16 40Z" fill="#1C1917"/>
+  <ellipse cx="40" cy="40" rx="24" ry="7" fill="#EA580C"/>
+  <path d="M28 39C31 37 35 37 39 39C43 41 48 40 52 38" stroke="#FFF8F0" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M30 28C30 23 34 22 34 17" stroke="#F97316" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M44 27C44 22 48 21 48 16" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

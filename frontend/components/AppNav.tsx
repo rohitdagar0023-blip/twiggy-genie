@@ -4,17 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Compass,
+  Heart,
+  Home,
   LogIn,
   LogOut,
   Package,
+  ShoppingBag,
   SlidersHorizontal,
   Sparkles,
   User,
 } from "lucide-react";
+import { useState } from "react";
 import { useAuth } from "./AuthProvider";
+import { FavouritesDrawer } from "./FavouritesDrawer";
+import { useGenieLaunch } from "./GenieLaunchContext";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Genie Chat", icon: Sparkles },
+  { href: "/", label: "Home", icon: Home },
+  { href: "/chat", label: "Genie Chat", icon: Sparkles },
   { href: "/restaurants", label: "Discover", icon: Compass },
   { href: "/orders", label: "Orders", icon: Package },
   { href: "/onboarding", label: "Preferences", icon: SlidersHorizontal },
@@ -24,14 +31,18 @@ const NAV_ITEMS = [
 export function BrandMark() {
   return (
     <Link href="/" className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-sm font-bold text-white shadow-sm">
-        T
-      </span>
-      <div className="leading-tight">
+      <img
+        src="/images/brand/twiggy-favicon.svg"
+        alt="Twiggy Genie logo"
+        width={36}
+        height={36}
+        className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+      />
+      <div className="leading-tight whitespace-nowrap">
         <span className="block text-sm font-bold tracking-tight text-[var(--ink)]">
-          Twiggy Genie
+          Twiggy <span className="text-[var(--accent)]">Genie</span>
         </span>
-        <span className="block text-[11px] font-medium text-[var(--muted)]">
+        <span className="hidden text-[11px] font-medium text-[var(--muted)] sm:block">
           Safe AI Ordering
         </span>
       </div>
@@ -42,22 +53,52 @@ export function BrandMark() {
 export function AppHeader() {
   const pathname = usePathname();
   const { user, clearSession, cart } = useAuth();
+  const { launchGenie } = useGenieLaunch();
+  const [favOpen, setFavOpen] = useState(false);
 
   return (
+    <>
     <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         <BrandMark />
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+            if (href === "/chat") {
+              return (
+                <button
+                  key={href}
+                  type="button"
+                  aria-current={active ? "page" : undefined}
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    launchGenie({
+                      origin: {
+                        x: rect.left + rect.width / 2,
+                        y: rect.top + rect.height / 2,
+                      },
+                    });
+                  }}
+                  className={`flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                    active
+                      ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
+                      : "text-[var(--muted)] hover:bg-[#f2ece4] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 text-[var(--accent)]" />
+                  {label}
+                </button>
+              );
+            }
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                aria-current={active ? "page" : undefined}
+                className={`flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
                     : "text-[var(--muted)] hover:bg-[#f2ece4] hover:text-[var(--ink)]"
                 }`}
               >
@@ -68,41 +109,52 @@ export function AppHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            aria-label="Open saved favourites"
+            onClick={() => setFavOpen(true)}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-white text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+          >
+            <Heart className="h-4 w-4" />
+          </button>
           {user ? (
             <>
-              <span className="hidden rounded-full border border-[var(--border)] bg-white px-3 py-1 text-xs font-medium text-[var(--muted)] sm:inline-flex">
+              <span className="hidden rounded-full border border-[var(--border)] bg-white px-3 py-1 text-xs font-medium text-[var(--muted)] md:inline-flex">
                 {user.profile.city} · {user.profile.diet}
               </span>
               {cart.item_count > 0 && (
                 <Link
-                  href="/"
-                  className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]"
+                  href="/chat"
+                  aria-label={`Open live cart with ${cart.item_count} items`}
+                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-2.5 text-xs font-semibold text-[var(--accent-text)] tabular-nums"
                 >
-                  {cart.item_count} item{cart.item_count === 1 ? "" : "s"}
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  <span>{cart.item_count}</span>
                 </Link>
               )}
               <button
                 type="button"
+                aria-label="Sign out"
                 onClick={clearSession}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-2.5 text-xs font-medium text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)] sm:px-3"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Sign out</span>
               </button>
             </>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:bg-[#f2ece4]"
+                className="inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1 rounded-xl border border-[var(--border)] bg-white px-2.5 text-xs font-semibold text-[var(--ink)] transition hover:bg-[#f2ece4] sm:px-3"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                Log in
+                <span className="hidden sm:inline">Log in</span>
               </Link>
               <Link
                 href="/signup"
-                className="rounded-xl bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+                className="inline-flex h-9 shrink-0 whitespace-nowrap items-center rounded-xl bg-[var(--accent)] px-3 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
               >
                 Sign up
               </Link>
@@ -110,30 +162,8 @@ export function AppHeader() {
           )}
         </div>
       </div>
-
-      {/* Mobile bottom-row navigation */}
-      <nav
-        className="flex items-center gap-1 overflow-x-auto border-t border-[var(--border)] px-3 py-2 md:hidden"
-        aria-label="Mobile"
-      >
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                active
-                  ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "text-[var(--muted)] hover:bg-[#f2ece4]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
     </header>
+    <FavouritesDrawer open={favOpen} onClose={() => setFavOpen(false)} />
+    </>
   );
 }

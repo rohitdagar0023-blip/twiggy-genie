@@ -17,7 +17,10 @@ from app.schemas.commerce import (
     OrderPreviewResponse,
     OrderResponse,
 )
+from app.schemas.engagement import ReorderRequest, ReorderResponse
+from app.services.analytics_service import track_event
 from app.services.auth_service import AuthenticatedPrincipal
+from app.services.upsell_service import reorder_previous_order
 from app.services.order_service import (
     advance_order_status,
     cancel_order,
@@ -147,6 +150,57 @@ def simulate_advance(
     try:
         return advance_order_status(db, principal.user_id, order_id)
     except CommerceError as exc:
+        _raise_http(exc)
+
+
+@router.post(
+    "/{order_id}/reorder",
+    response_model=ReorderResponse,
+    summary="Reorder a previous order (fully re-validated)",
+    description=(
+        "Adds items from an owned past order back into the cart through full availability, "
+        "diet, allergen, and current-price validation. Reports any skipped items transparently."
+    ),
+)
+def reorder(
+    order_id: uuid.UUID,
+    payload: ReorderRequest | None = None,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> ReorderResponse:
+    try:
+        resp = reorder_previous_order(
+            db,
+            principal.user_id,
+            order_id,
+            replace_cart=(payload.replace_cart if payload is not None else True),
+        )
+        track_event(
+            db,
+            event_name="reorder_attempted",
+            user_id=principal.user_id,
+            source="api",
+            properties={
+                "order_id": str(order_id),
+                "restaurant_id": resp.restaurant_id,
+                "added_count": resp.added_count,
+                "skipped_count": len(resp.skipped_items),
+            },
+        )
+        return resp
+    except CommerceError as exc:
+        track_event(
+            db,
+            event_name="reorder_attempted",
+            user_id=principal.user_id,
+            source="api",
+            properties={
+                "order_id": str(order_id),
+                "added_count": 0,
+                "skipped_count": 0,
+                "blocked_reason": exc.code,
+            },
+        )
         _raise_http(exc)
 
 

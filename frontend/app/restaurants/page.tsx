@@ -1,18 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { AlertCircle, Search } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { Search } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { RestaurantCard } from "@/components/RestaurantCard";
+import { RestaurantCardSkeleton } from "@/components/Skeletons";
+import { StateIllustration } from "@/components/StateIllustration";
 import { fetchRestaurants } from "@/lib/api";
 import { CITIES, CUISINES, type RestaurantSummary } from "@/lib/types";
 
-export default function RestaurantsDiscoveryPage() {
+function RestaurantsDiscoveryInner() {
+  const searchParams = useSearchParams();
   const { token, user } = useAuth();
 
-  const [city, setCity] = useState<string>("");
-  const [cuisine, setCuisine] = useState<string>("");
+  const [city, setCity] = useState<string>(searchParams.get("city") ?? "");
+  const [cuisine, setCuisine] = useState<string>(searchParams.get("cuisine") ?? "");
   const [query, setQuery] = useState<string>("");
   const [minRating, setMinRating] = useState<string>("");
   const [onlyOpen, setOnlyOpen] = useState<boolean>(true);
@@ -167,29 +171,31 @@ export default function RestaurantsDiscoveryPage() {
           </section>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
+            <div className="rounded-2xl border border-red-200 bg-red-50/70">
+              <StateIllustration
+                compact
+                src="/images/states/network-error.svg"
+                alt="Network error"
+                title="Couldn't load restaurants"
+                description={error}
+              />
             </div>
           )}
 
           {loading ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div
-                  key={n}
-                  className="h-44 animate-pulse rounded-2xl border border-[var(--border)] bg-white/70"
-                />
+                <RestaurantCardSkeleton key={n} />
               ))}
             </div>
           ) : items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white p-10 text-center">
-              <p className="text-sm font-semibold text-[var(--ink)]">
-                No restaurants match your filters
-              </p>
-              <p className="mt-1 text-xs text-[var(--muted)]">
-                Try clearing cuisine/rating filters or turning off Open-only.
-              </p>
+            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white">
+              <StateIllustration
+                src="/images/states/no-results.svg"
+                alt="No restaurants found"
+                title="No restaurants match your filters"
+                description="Try clearing cuisine or rating filters, or turn off Open-only."
+              />
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -201,5 +207,19 @@ export default function RestaurantsDiscoveryPage() {
         </>
       )}
     </main>
+  );
+}
+
+export default function RestaurantsDiscoveryPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <div className="h-96 animate-pulse rounded-3xl border border-[var(--border)] bg-white/70" />
+        </main>
+      }
+    >
+      <RestaurantsDiscoveryInner />
+    </Suspense>
   );
 }

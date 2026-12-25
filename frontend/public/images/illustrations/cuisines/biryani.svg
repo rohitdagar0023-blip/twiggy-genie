@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Biryani cuisine illustration">
+  <rect width="80" height="80" rx="20" fill="#FFF8F0"/>
+  <circle cx="40" cy="40" r="28" fill="#FDEBD8"/>
+  <!-- Clay dum pot with rice dome & saffron steam -->
+  <path d="M22 39C22 29 58 29 58 39H22Z" fill="#FDBA74"/>
+  <path d="M26 39C31 33 49 33 54 39H26Z" fill="#EA580C"/>
+  <path d="M16 41H64V44C64 56 54 63 40 63C26 63 16 56 16 44V41Z" fill="#1C1917"/>
+  <rect x="20" y="38" width="40" height="4" rx="2" fill="#EA580C"/>
+  <path d="M34 25C34 21 37 20 37 16" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M46 25C46 21 49 20 49 16" stroke="#F97316" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

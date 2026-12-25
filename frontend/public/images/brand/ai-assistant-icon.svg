@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="AI assistant icon">
+  <rect x="2" y="2" width="44" height="44" rx="14" fill="#FFF1E6" stroke="#FDBA74" stroke-width="1.5"/>
+  <path d="M24 10L27 18.2L35.2 21.2L27 24.2L24 32.4L21 24.2L12.8 21.2L21 18.2L24 10Z" fill="#EA580C"/>
+  <path d="M35.5 10.5L36.7 13.3L39.5 14.5L36.7 15.7L35.5 18.5L34.3 15.7L31.5 14.5L34.3 13.3L35.5 10.5Z" fill="#1C1917"/>
+  <rect x="13" y="34" width="22" height="3.5" rx="1.75" fill="#1C1917"/>
+</svg>

@@ -28,7 +28,26 @@ export function OrderTracker({ status }: { status: OrderStatus }) {
   );
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-white p-5">
+    <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-white p-5">
+      <div className="flex justify-center">
+        {status === "DELIVERED" ? (
+          <img
+            src="/images/states/order-success.svg"
+            alt="Order delivered successfully"
+            width={168}
+            height={130}
+            className="h-auto w-40 select-none"
+          />
+        ) : (
+          <img
+            src="/images/states/delivery-progress.svg"
+            alt="Delivery progress route from kitchen to your address"
+            width={360}
+            height={110}
+            className="h-auto w-full max-w-md select-none"
+          />
+        )}
+      </div>
       <ol className="grid grid-cols-1 gap-4 sm:grid-cols-5 sm:gap-2">
         {STEPS.map((step, idx) => {
           const Icon = step.icon;

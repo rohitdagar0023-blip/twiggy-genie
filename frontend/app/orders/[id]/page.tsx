@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, ArrowLeft, FastForward, MapPin, RefreshCw, XCircle } from "lucide-react";
+import { ArrowLeft, FastForward, MapPin, RefreshCw, XCircle } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { OrderTracker } from "@/components/OrderTracker";
+import { StateIllustration } from "@/components/StateIllustration";
 import { advanceOrderStatus, cancelOrderRequest, fetchOrderById } from "@/lib/api";
 import type { OrderResponse } from "@/lib/types";
 
@@ -106,14 +107,36 @@ export default function OrderTrackingPage() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div className="rounded-2xl border border-red-200 bg-red-50/70">
+          <StateIllustration
+            compact
+            src="/images/states/network-error.svg"
+            alt="Order load error"
+            title="Unable to fetch order updates"
+            description={error}
+          />
         </div>
       )}
 
       {order && (
         <>
+          {order.status === "PLACED" && (
+            <div className="flex flex-wrap items-center gap-4 rounded-3xl border border-emerald-200 bg-emerald-50/70 p-5">
+              <img
+                src="/images/states/order-placed.svg"
+                alt="Order placed successfully"
+                width={96}
+                height={74}
+                className="h-auto w-24 shrink-0 select-none"
+              />
+              <div>
+                <p className="text-sm font-bold text-emerald-900">Order confirmed & placed!</p>
+                <p className="mt-0.5 text-xs text-emerald-800">
+                  Your purchase-time snapshot is locked. Track progress live below.
+                </p>
+              </div>
+            </div>
+          )}
           <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-[var(--border)] bg-white p-6 shadow-sm">
             <div className="space-y-1.5">
               <p className="font-mono text-xs text-[var(--muted)]">Order {order.id}</p>

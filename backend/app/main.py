@@ -15,12 +15,19 @@ from app.schemas import HealthResponse
 from app.services.health import check_database_connection
 
 settings = get_settings()
-mcp_app = build_mcp_asgi_app()
+_mcp_holder = {"app": build_mcp_asgi_app()}
+
+
+async def _mcp_asgi_proxy(scope, receive, send):
+    """Delegate requests to the active MCP ASGI instance for the current lifespan."""
+    await _mcp_holder["app"](scope, receive, send)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Manage the MCP SDK v2 session manager lifespan alongside FastAPI."""
+    """Manage a fresh MCP SDK v2 session manager lifespan on each app startup."""
+    mcp_app = build_mcp_asgi_app()
+    _mcp_holder["app"] = mcp_app
     async with mcp_app.lifespan_context(app):
         yield
 
@@ -81,7 +88,7 @@ def health_check() -> HealthResponse:
 
 
 # 3. Official MCP SDK v2 server mounted at exactly /mcp
-app.mount("/mcp", mcp_app)
+app.mount("/mcp", _mcp_asgi_proxy)
 
 
 @app.middleware("http")

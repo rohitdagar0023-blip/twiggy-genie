@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Desserts cuisine illustration">
+  <rect width="80" height="80" rx="20" fill="#FFF8F0"/>
+  <circle cx="40" cy="40" r="28" fill="#FDEBD8"/>
+  <!-- Sweet bowl with gulab jamun spheres & syrup highlight -->
+  <path d="M18 44H62C60 55 51 62 40 62C29 62 20 55 18 44Z" fill="#1C1917"/>
+  <circle cx="33" cy="39" r="9" fill="#9A3412"/>
+  <circle cx="47" cy="39" r="9" fill="#C2410C"/>
+  <circle cx="40" cy="29" r="8.5" fill="#EA580C"/>
+  <path d="M37 26C38 25 40 24.5 41.5 25" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/>
+  <path d="M56 20L57.5 23.5L61 25L57.5 26.5L56 30L54.5 26.5L51 25L54.5 23.5L56 20Z" fill="#EA580C"/>
+</svg>

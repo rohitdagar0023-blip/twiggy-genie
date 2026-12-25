@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { AlertCircle, Clock, ShoppingBag } from "lucide-react";
-import type { CartResponse, OrderPreviewResponse } from "@/lib/types";
+import { AlertCircle, Clock, ShoppingBag, X } from "lucide-react";
+import type { CartResponse, OrderPreviewResponse, RecommendedDishItem } from "@/lib/types";
+import { AddOnsShelf } from "./AddOnsShelf";
 import { CartItem } from "./CartItem";
+import { StateIllustration } from "./StateIllustration";
 
 interface CartPanelProps {
   cart: CartResponse;
@@ -15,6 +17,11 @@ interface CartPanelProps {
   onRemove: (itemId: string) => void;
   onPreviewOrder?: () => void;
   previewLoading?: boolean;
+  suggestions?: RecommendedDishItem[];
+  budgetRemaining?: number | null;
+  addingSuggestionId?: string | null;
+  onAddSuggestion?: (item: RecommendedDishItem) => void;
+  onClose?: () => void;
 }
 
 export function CartPanel({
@@ -27,11 +34,17 @@ export function CartPanel({
   onRemove,
   onPreviewOrder,
   previewLoading = false,
+  suggestions = [],
+  budgetRemaining = null,
+  addingSuggestionId = null,
+  onAddSuggestion,
+  onClose,
 }: CartPanelProps) {
-  const deliveryFee = preview?.delivery_fee ?? 0;
-  const packagingFee = preview?.packaging_fee ?? 0;
-  const taxAmount = preview?.tax_amount ?? 0;
-  const totalAmount = preview?.total_amount ?? cart.subtotal_amount;
+  const hasPreview = Boolean(preview && preview.cart_version === cart.cart_version);
+  const deliveryFee = hasPreview ? preview!.delivery_fee : null;
+  const packagingFee = hasPreview ? preview!.packaging_fee : null;
+  const taxAmount = hasPreview ? preview!.tax_amount : null;
+  const totalAmount = hasPreview ? preview!.total_amount : cart.subtotal_amount;
 
   return (
     <aside className="flex h-full flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
@@ -40,9 +53,21 @@ export function CartPanel({
           <ShoppingBag className="h-4 w-4 text-[var(--accent)]" />
           <h2 className="text-sm font-bold text-[var(--ink)]">Live Cart</h2>
         </div>
-        <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]">
-          {cart.item_count}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)] tabular-nums">
+            {cart.item_count}
+          </span>
+          {onClose && (
+            <button
+              type="button"
+              aria-label="Close cart"
+              onClick={onClose}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted)] transition hover:bg-[#f2ece4] hover:text-[var(--ink)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -59,27 +84,38 @@ export function CartPanel({
             </Link>
           </div>
         ) : cart.items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center">
-            <ShoppingBag className="mx-auto h-8 w-8 text-stone-300" />
-            <p className="mt-2 text-sm font-medium text-[var(--ink)]">Your cart is empty</p>
-            <p className="mt-1 text-xs text-[var(--muted)]">
-              Add dishes from Discover or ask Genie for safe recommendations.
-            </p>
-            <Link
-              href="/restaurants"
-              className="mt-3 inline-block rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:bg-[#f2ece4]"
-            >
-              Browse restaurants
-            </Link>
+          <div className="rounded-xl border border-dashed border-[var(--border)] bg-white/70">
+            <StateIllustration
+              compact
+              src="/images/states/empty-cart.svg"
+              alt="Empty cart"
+              title="Your cart is empty"
+              description="Add dishes from Discover or ask Genie for safe recommendations."
+              action={
+                <Link
+                  href="/restaurants"
+                  className="inline-block rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:bg-[#f2ece4]"
+                >
+                  Browse restaurants
+                </Link>
+              }
+            />
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-              <span className="font-semibold text-[var(--ink)]">
-                {cart.restaurant_name ?? cart.restaurant_id}
-              </span>
+            <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate font-semibold text-[var(--ink)]">
+                  {cart.restaurant_name ?? cart.restaurant_id}
+                </span>
+                {cart.restaurant_is_currently_open === false && (
+                  <span className="shrink-0 rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-red-700">
+                    Closed
+                  </span>
+                )}
+              </div>
               {cart.eta_minutes !== null && (
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
                   <Clock className="h-3 w-3" />
                   {cart.eta_minutes} min
                 </span>
@@ -108,6 +144,15 @@ export function CartPanel({
                 ))}
               </div>
             )}
+
+            {onAddSuggestion && suggestions.length > 0 && (
+              <AddOnsShelf
+                items={suggestions}
+                budgetRemaining={budgetRemaining}
+                addingDishId={addingSuggestionId}
+                onAdd={onAddSuggestion}
+              />
+            )}
           </>
         )}
 
@@ -120,37 +165,59 @@ export function CartPanel({
 
       {isAuthenticated && cart.items.length > 0 && (
         <div className="space-y-3 border-t border-[var(--border)] bg-[var(--surface)] p-4">
-          <dl className="space-y-1.5 text-xs">
+          <dl className="space-y-1.5 text-xs tabular-nums">
             <div className="flex justify-between text-[var(--muted)]">
-              <dt>Subtotal</dt>
+              <dt>Subtotal ({cart.item_count} item{cart.item_count === 1 ? "" : "s"})</dt>
               <dd className="font-medium text-[var(--ink)]">₹{cart.subtotal_amount}</dd>
             </div>
             <div className="flex justify-between text-[var(--muted)]">
               <dt>Delivery fee</dt>
-              <dd className="font-medium text-[var(--ink)]">₹{deliveryFee}</dd>
+              <dd className="font-medium text-[var(--ink)]">
+                {deliveryFee !== null ? `₹${deliveryFee}` : "At preview"}
+              </dd>
             </div>
             <div className="flex justify-between text-[var(--muted)]">
               <dt>Packaging fee</dt>
-              <dd className="font-medium text-[var(--ink)]">₹{packagingFee}</dd>
+              <dd className="font-medium text-[var(--ink)]">
+                {packagingFee !== null ? `₹${packagingFee}` : "At preview"}
+              </dd>
             </div>
             <div className="flex justify-between text-[var(--muted)]">
               <dt>Taxes</dt>
-              <dd className="font-medium text-[var(--ink)]">₹{taxAmount}</dd>
+              <dd className="font-medium text-[var(--ink)]">
+                {taxAmount !== null ? `₹${taxAmount}` : "At preview"}
+              </dd>
+            </div>
+            <div className="flex justify-between text-[var(--muted)]">
+              <dt>Valid discounts</dt>
+              <dd className="font-medium text-emerald-700">₹0 (none active)</dd>
             </div>
             <div className="flex justify-between border-t border-[var(--border)] pt-2 text-sm font-bold text-[var(--ink)]">
-              <dt>Total</dt>
+              <dt>{hasPreview ? "Final Payable Total" : "Estimated Subtotal"}</dt>
               <dd>₹{totalAmount}</dd>
             </div>
           </dl>
 
+          {!hasPreview && (
+            <p className="text-[10px] text-[var(--muted)]">
+              Click Preview Order to lock live prices, exact charges &amp; a 5-min confirmation ID.
+            </p>
+          )}
+
           {onPreviewOrder && (
             <button
               type="button"
-              disabled={loading || previewLoading}
+              disabled={loading || previewLoading || cart.restaurant_is_currently_open === false}
               onClick={onPreviewOrder}
-              className="w-full rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-stone-300"
             >
-              {previewLoading ? "Checking safety & total..." : "Preview Order"}
+              {cart.restaurant_is_currently_open === false
+                ? "Restaurant closed"
+                : previewLoading
+                  ? "Checking safety & total..."
+                  : hasPreview
+                    ? "Refresh Preview"
+                    : "Preview Order"}
             </button>
           )}
         </div>

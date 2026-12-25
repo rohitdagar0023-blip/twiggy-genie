@@ -59,7 +59,8 @@ def build_mcp_asgi_app() -> MCPBearerAuthMiddleware:
         validate_host=True,
         validate_origin=True,
     )
-    raw_mcp_app = mcp_server.streamable_http_app(
+    fresh_mcp = create_mcp_server()
+    raw_mcp_app = fresh_mcp.streamable_http_app(
         streamable_http_path="/",
         transport_security=transport_security,
         session_idle_timeout=1800,

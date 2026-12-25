@@ -182,12 +182,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCartLoading(true);
       setCartError(null);
       try {
-        const nextCart = await addCartItem(token, {
+        await addCartItem(token, {
           dish_id: dishId,
           quantity,
           replace_cart: replaceCart,
         });
-        setCart(nextCart);
+        // Re-sync with authoritative backend cart (mirrors MCP view_cart)
+        const syncedCart = await fetchCart(token);
+        setCart(syncedCart);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Could not add item to cart";
         setCartError(msg);
@@ -205,8 +207,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCartLoading(true);
       setCartError(null);
       try {
-        const nextCart = await updateCartItemQty(token, itemId, quantity);
-        setCart(nextCart);
+        await updateCartItemQty(token, itemId, quantity);
+        // Re-sync with authoritative backend cart (mirrors MCP view_cart)
+        const syncedCart = await fetchCart(token);
+        setCart(syncedCart);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Could not update quantity";
         setCartError(msg);
@@ -224,8 +228,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCartLoading(true);
       setCartError(null);
       try {
-        const nextCart = await removeCartItemById(token, itemId);
-        setCart(nextCart);
+        await removeCartItemById(token, itemId);
+        // Re-sync with authoritative backend cart (mirrors MCP view_cart)
+        const syncedCart = await fetchCart(token);
+        setCart(syncedCart);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Could not remove item";
         setCartError(msg);

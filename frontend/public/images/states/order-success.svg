@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" fill="none" role="img" aria-label="Order delivered success illustration">
+  <ellipse cx="110" cy="146" rx="74" ry="11" fill="#EFE4D7"/>
+  <circle cx="110" cy="82" r="56" fill="#ECFDF5"/>
+  <!-- Served cloche dome -->
+  <path d="M58 112C58 83.2812 81.2812 60 110 60C138.719 60 162 83.2812 162 112H58Z" fill="#EA580C"/>
+  <path d="M74 106C78 86 92 72 110 72C128 72 142 86 146 106H74Z" fill="#F97316" opacity="0.45"/>
+  <rect x="48" y="114" width="124" height="10" rx="5" fill="#1C1917"/>
+  <circle cx="110" cy="54" r="7" fill="#1C1917"/>
+  <!-- Crisp check medallion -->
+  <circle cx="150" cy="60" r="18" fill="#059669" stroke="#FFFFFF" stroke-width="3.5"/>
+  <path d="M142.5 60.5L147.8 65.5L158 55" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Celebration sparks -->
+  <path d="M56 54L58.5 60L64.5 62.5L58.5 65L56 71L53.5 65L47.5 62.5L53.5 60L56 54Z" fill="#EA580C"/>
+  <circle cx="42" cy="96" r="3.5" fill="#059669"/>
+  <circle cx="176" cy="92" r="4" fill="#FDBA74"/>
+</svg>

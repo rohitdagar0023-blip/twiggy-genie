@@ -39,6 +39,7 @@ class RestaurantSummary(BaseModel):
     price_band: int
     distance_km: float | None = None
     estimated_travel_minutes: int | None = None
+    available_dishes_count: int | None = None
 
 
 class RestaurantListResponse(BaseModel):
@@ -64,6 +65,7 @@ class DishResponse(BaseModel):
     price: int
     prep_minutes: int
     rating: float
+    restaurant_rating: float | None = None
     distance_km: float | None = None
     eta_minutes: int | None = None
 

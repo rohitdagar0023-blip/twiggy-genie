@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" fill="none" role="img" aria-label="Empty cart illustration">
+  <ellipse cx="110" cy="144" rx="70" ry="12" fill="#EFE4D7"/>
+  <!-- Soft cream backdrop circle -->
+  <circle cx="110" cy="84" r="56" fill="#FFF8F0" stroke="#F0E2D0" stroke-width="2"/>
+  <!-- Stylized empty takeaway bag -->
+  <path d="M76 68H144L151 130C151.6 135 147.6 139 142.6 139H77.4C72.4 139 68.4 135 69 130L76 68Z" fill="#FFFFFF" stroke="#1C1917" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M92 68V57C92 47.0589 100.059 39 110 39C119.941 39 128 47.0589 128 57V68" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M84 96H136" stroke="#FDBA74" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <!-- Tiny cloche emblem inside bag -->
+  <path d="M97 119C97 111.82 102.82 106 110 106C117.18 106 123 111.82 123 119H97Z" fill="#FED7AA"/>
+  <rect x="94" y="121" width="32" height="3" rx="1.5" fill="#1C1917"/>
+  <!-- Floating sparks -->
+  <path d="M56 54L58 59L63 61L58 63L56 68L54 63L49 61L54 59L56 54Z" fill="#F97316"/>
+  <circle cx="164" cy="52" r="4" fill="#FDBA74"/>
+  <circle cx="160" cy="112" r="3" fill="#EA580C" opacity="0.5"/>
+</svg>

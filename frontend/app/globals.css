@@ -8,6 +8,7 @@
   --muted: #6b625b;
   --accent: #ea580c;
   --accent-hover: #c2410c;
+  --accent-text: #c2410c;
   --accent-soft: #fff1e6;
   --border: #eae2d9;
   --success: #15803d;
@@ -18,10 +19,22 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   background-color: var(--bg);
   color: var(--ink);
+  overflow-x: clip;
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
 @keyframes fadeSlideUp {
@@ -58,4 +71,12 @@ body {
 }
 .typing-dot:nth-child(3) {
   animation-delay: 300ms;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

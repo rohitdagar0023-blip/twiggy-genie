@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Chinese cuisine illustration">
+  <rect width="80" height="80" rx="20" fill="#FFF8F0"/>
+  <circle cx="40" cy="40" r="28" fill="#FDEBD8"/>
+  <!-- Chopsticks lifting noodles over bowl -->
+  <path d="M20 42H60C59 54 50 61 40 61C30 61 21 54 20 42Z" fill="#1C1917"/>
+  <path d="M24 41C28 34 36 33 40 33C44 33 52 34 56 41" fill="#F97316"/>
+  <path d="M33 20V38M39 18V36M45 20V37" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M25 22L58 17" stroke="#1C1917" stroke-width="3" stroke-linecap="round"/>
+  <path d="M26 28L58 22" stroke="#44403C" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

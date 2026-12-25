@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertCircle, ChevronRight, Package } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { OrderCardSkeleton } from "@/components/Skeletons";
+import { StateIllustration } from "@/components/StateIllustration";
 import { fetchOrders } from "@/lib/api";
 import type { OrderResponse, OrderStatus } from "@/lib/types";
 
@@ -64,32 +66,37 @@ export default function OrdersHistoryPage() {
           </Link>
         </div>
       ) : error ? (
-        <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div className="rounded-2xl border border-red-200 bg-red-50/70">
+          <StateIllustration
+            compact
+            src="/images/states/network-error.svg"
+            alt="Network error"
+            title="Couldn't load your orders"
+            description={error}
+          />
         </div>
       ) : loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="h-24 animate-pulse rounded-2xl border border-[var(--border)] bg-white/70"
-            />
+            <OrderCardSkeleton key={n} />
           ))}
         </div>
       ) : orders.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[var(--border)] bg-white p-12 text-center">
-          <Package className="mx-auto h-10 w-10 text-stone-300" />
-          <p className="mt-3 text-sm font-semibold text-[var(--ink)]">No orders placed yet</p>
-          <p className="mt-1 text-xs text-[var(--muted)]">
-            Ask Genie or browse restaurants to place your first confirmed order.
-          </p>
-          <Link
-            href="/restaurants"
-            className="mt-4 inline-block rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white"
-          >
-            Explore restaurants
-          </Link>
+        <div className="rounded-3xl border border-dashed border-[var(--border)] bg-white">
+          <StateIllustration
+            src="/images/states/empty-cart.svg"
+            alt="No orders yet"
+            title="No orders placed yet"
+            description="Ask Genie or browse restaurants to place your first confirmed order."
+            action={
+              <Link
+                href="/restaurants"
+                className="inline-block rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+              >
+                Explore restaurants
+              </Link>
+            }
+          />
         </div>
       ) : (
         <ul className="space-y-3">

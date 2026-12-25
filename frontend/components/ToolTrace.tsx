@@ -9,27 +9,32 @@ interface ToolTraceProps {
 }
 
 export function ToolTrace({ traces }: ToolTraceProps) {
-  const [open, setOpen] = useState(false);
+  const hasRunning = traces.some((t) => t.status === "running");
+  const [open, setOpen] = useState(hasRunning);
 
   if (!traces.length) return null;
+
+  const isOpen = open || hasRunning;
 
   return (
     <div className="mb-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[#f7f2ec]">
       <button
         type="button"
+        aria-expanded={isOpen}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-[var(--muted)] transition hover:text-[var(--ink)]"
+        className="flex min-h-[40px] w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-[var(--muted)] transition hover:text-[var(--ink)]"
       >
         <span className="inline-flex items-center gap-1.5">
           <Wrench className="h-3.5 w-3.5 text-[var(--accent)]" />
-          {traces.length} tool call{traces.length === 1 ? "" : "s"}
+          {traces.length} MCP tool call{traces.length === 1 ? "" : "s"}
+          {hasRunning ? " · running…" : ""}
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
-      {open && (
+      {isOpen && (
         <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)] px-3 py-1">
           {traces.map((trace) => (
             <li key={trace.id} className="space-y-1 py-2 text-xs">
@@ -55,12 +60,12 @@ export function ToolTrace({ traces }: ToolTraceProps) {
                 )}
               </div>
               {trace.inputSummary && (
-                <p className="truncate font-mono text-[11px] text-[var(--muted)]">
+                <p className="break-words font-mono text-[11px] leading-relaxed text-[var(--muted)]">
                   in: {trace.inputSummary}
                 </p>
               )}
               {trace.outputSummary && (
-                <p className="truncate font-mono text-[11px] text-[var(--muted)]">
+                <p className="break-words font-mono text-[11px] leading-relaxed text-[var(--muted)]">
                   out: {trace.outputSummary}
                 </p>
               )}

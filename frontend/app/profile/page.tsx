@@ -159,12 +159,14 @@ export default function ProfilePage() {
             <input
               type="text"
               required
+              aria-label="Address label"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="Label (Home/Work)"
               className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs outline-none focus:border-[var(--accent)]"
             />
             <select
+              aria-label="Address city"
               value={city}
               onChange={(e) => setCity(e.target.value)}
               className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs outline-none focus:border-[var(--accent)]"
@@ -179,6 +181,7 @@ export default function ProfilePage() {
           <input
             type="text"
             required
+            aria-label="Street address"
             value={addressLine}
             onChange={(e) => setAddressLine(e.target.value)}
             placeholder="Street address, area, landmark"
@@ -197,7 +200,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            className="min-h-[40px] w-full rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Address"}
           </button>

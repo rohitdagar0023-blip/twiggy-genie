@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" fill="none" role="img" aria-label="No search results illustration">
+  <ellipse cx="110" cy="146" rx="68" ry="11" fill="#EFE4D7"/>
+  <circle cx="104" cy="84" r="54" fill="#FFF8F0" stroke="#F0E2D0" stroke-width="2"/>
+  <!-- Empty plate inside lens -->
+  <circle cx="104" cy="84" r="32" fill="#FFFFFF" stroke="#E7DDD1" stroke-width="2.5"/>
+  <circle cx="104" cy="84" r="20" stroke="#FDBA74" stroke-width="2" stroke-dasharray="4 4"/>
+  <!-- Magnifying glass rim & handle -->
+  <circle cx="104" cy="84" r="39" stroke="#1C1917" stroke-width="4.5"/>
+  <path d="M132 112L159 139" stroke="#EA580C" stroke-width="8" stroke-linecap="round"/>
+  <path d="M132 112L159 139" stroke="#1C1917" stroke-width="8" stroke-linecap="round" opacity="0.15"/>
+  <!-- Question spark -->
+  <text x="98" y="92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="24" font-weight="800" fill="#EA580C">?</text>
+  <circle cx="158" cy="48" r="4" fill="#FDBA74"/>
+  <circle cx="52" cy="116" r="3.5" fill="#1C1917" opacity="0.3"/>
+</svg>

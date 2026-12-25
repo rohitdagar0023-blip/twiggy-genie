@@ -1,30 +1,25 @@
 import { createUserConversation, listUserConversations } from "@/lib/conversation-store";
-import { BACKEND_BASE_URL, getServerSessionToken } from "@/lib/session";
-
-async function resolveUserId(): Promise<string | null> {
-  const token = await getServerSessionToken();
-  if (!token) return null;
-  const resp = await fetch(`${BACKEND_BASE_URL}/api/auth/me`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    cache: "no-store",
-  });
-  if (!resp.ok) return null;
-  const user = (await resp.json()) as { id: string };
-  return user.id;
-}
+import { getServerSessionToken } from "@/lib/session";
 
 export async function GET() {
-  const userId = await resolveUserId();
-  if (!userId) {
+  const token = await getServerSessionToken();
+  if (!token) {
     return Response.json({ error: "Authentication required." }, { status: 401 });
   }
-  const threads = await listUserConversations(userId);
-  return Response.json({ threads });
+  try {
+    const threads = await listUserConversations(token);
+    return Response.json({ threads });
+  } catch {
+    return Response.json(
+      { error: "Unable to load conversations from database." },
+      { status: 503 },
+    );
+  }
 }
 
 export async function POST(req: Request) {
-  const userId = await resolveUserId();
-  if (!userId) {
+  const token = await getServerSessionToken();
+  if (!token) {
     return Response.json({ error: "Authentication required." }, { status: 401 });
   }
   let title = "New conversation";
@@ -34,6 +29,13 @@ export async function POST(req: Request) {
   } catch {
     // allow empty body
   }
-  const thread = await createUserConversation(userId, title);
-  return Response.json({ thread }, { status: 201 });
+  try {
+    const thread = await createUserConversation(token, title);
+    return Response.json({ thread }, { status: 201 });
+  } catch {
+    return Response.json(
+      { error: "Unable to create conversation in database." },
+      { status: 503 },
+    );
+  }
 }

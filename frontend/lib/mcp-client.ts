@@ -1,6 +1,14 @@
 import { createMCPClient } from "@ai-sdk/mcp";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { TWIGGY_MCP_URL } from "./session";
+
+function getTwiggyMcpUrl(): string {
+  const base = (
+    process.env.TWIGGY_BACKEND_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://127.0.0.1:8000"
+  ).replace(/\/+$/, "");
+  return (process.env.TWIGGY_MCP_URL || `${base}/mcp`).replace(/\/+$/, "");
+}
 
 export interface ConnectedTwiggyMCP {
   tools: Awaited<ReturnType<Awaited<ReturnType<typeof createMCPClient>>["tools"]>>;
@@ -13,7 +21,7 @@ export interface ConnectedTwiggyMCP {
  * (/mcp) using the official MCP TypeScript SDK transport and discover tools dynamically.
  */
 export async function connectTwiggyMCP(bearerToken: string): Promise<ConnectedTwiggyMCP> {
-  const transport = new StreamableHTTPClientTransport(new URL(TWIGGY_MCP_URL), {
+  const transport = new StreamableHTTPClientTransport(new URL(getTwiggyMcpUrl()), {
     requestInit: {
       headers: {
         Authorization: `Bearer ${bearerToken}`,

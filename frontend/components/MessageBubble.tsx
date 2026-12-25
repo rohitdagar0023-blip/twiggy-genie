@@ -1,15 +1,19 @@
 "use client";
 
-import { AlertCircle, Sparkles, User } from "lucide-react";
-import type { ChatMessageItem, OrderPreviewResponse } from "@/lib/types";
+import { AlertCircle, User } from "lucide-react";
+import type { ChatMessageItem, Dish, OrderPreviewResponse } from "@/lib/types";
 import { CheckoutPreview } from "./CheckoutPreview";
 import { FoodCard } from "./FoodCard";
+import { RestaurantCard } from "./RestaurantCard";
 import { ToolTrace } from "./ToolTrace";
 
 interface MessageBubbleProps {
   message: ChatMessageItem;
   streaming?: boolean;
   onAddDish?: (dishId: string) => Promise<void> | void;
+  onCompareDish?: (dish: Dish, reasons?: string[]) => void;
+  comparedDishIds?: Set<string>;
+  onAskFollowUp?: (dish: Dish) => void;
   onConfirmPreview?: (opts: {
     confirmed: boolean;
     secondConfirmed: boolean;
@@ -26,6 +30,9 @@ export function MessageBubble({
   message,
   streaming = false,
   onAddDish,
+  onCompareDish,
+  comparedDishIds,
+  onAskFollowUp,
   onConfirmPreview,
   onCancelPreview,
   addingDishId = null,
@@ -38,17 +45,42 @@ export function MessageBubble({
     minute: "2-digit",
   });
 
+  const hasRichCards = Boolean(
+    (message.restaurants && message.restaurants.length > 0) ||
+      (message.recommendations && message.recommendations.length > 0) ||
+      (message.dishes && message.dishes.length > 0) ||
+      message.preview,
+  );
+
   return (
-    <div className={`animate-fade-up flex gap-3 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
+    <div className={`animate-fade-up flex gap-2 sm:gap-3 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
       <div
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white ${
+        className={`flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full text-white sm:h-8 sm:w-8 ${
           isUser ? "bg-[var(--ink)]" : "bg-[var(--accent)]"
         }`}
       >
-        {isUser ? <User className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
+        {isUser ? (
+          <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        ) : (
+          <img
+            src="/images/brand/genie-avatar.svg"
+            alt="Genie AI"
+            width={32}
+            height={32}
+            className="h-7 w-7 object-cover sm:h-8 sm:w-8"
+          />
+        )}
       </div>
 
-      <div className={`max-w-[85%] space-y-2 ${isUser ? "items-end text-right" : "items-start"}`}>
+      <div
+        className={`min-w-0 space-y-2 ${
+          isUser
+            ? "max-w-[85%] items-end text-right"
+            : hasRichCards
+              ? "flex-1 items-start sm:max-w-[92%]"
+              : "max-w-[88%] items-start sm:max-w-[85%]"
+        }`}
+      >
         {!isUser && message.toolTraces && message.toolTraces.length > 0 && (
           <ToolTrace traces={message.toolTraces} />
         )}
@@ -73,18 +105,60 @@ export function MessageBubble({
           </div>
         )}
 
-        {message.dishes && message.dishes.length > 0 && (
-          <div className="grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">
-            {message.dishes.map((dish) => (
-              <FoodCard
-                key={dish.id}
-                dish={dish}
-                compact
-                adding={addingDishId === dish.id}
-                onAdd={onAddDish}
-              />
-            ))}
+        {message.restaurants && message.restaurants.length > 0 && (
+          <div className="space-y-1.5 text-left">
+            <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+              Restaurants from search_restaurants
+            </p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {message.restaurants.map((restaurant) => (
+                <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+              ))}
+            </div>
           </div>
+        )}
+
+        {message.recommendations && message.recommendations.length > 0 ? (
+          <div className="space-y-1.5 text-left">
+            <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+              Verified picks from get_menu
+            </p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {message.recommendations.map((rec) => (
+                <FoodCard
+                  key={rec.dish.id}
+                  dish={rec.dish}
+                  reasons={rec.reasons}
+                  showInlineReason
+                  compact
+                  adding={addingDishId === rec.dish.id}
+                  onAdd={onAddDish}
+                  onCompare={onCompareDish}
+                  isComparing={comparedDishIds?.has(rec.dish.id) ?? false}
+                  onAskFollowUp={onAskFollowUp}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          message.dishes &&
+          message.dishes.length > 0 && (
+            <div className="grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">
+              {message.dishes.map((dish) => (
+                <FoodCard
+                  key={dish.id}
+                  dish={dish}
+                  showInlineReason
+                  compact
+                  adding={addingDishId === dish.id}
+                  onAdd={onAddDish}
+                  onCompare={onCompareDish}
+                  isComparing={comparedDishIds?.has(dish.id) ?? false}
+                  onAskFollowUp={onAskFollowUp}
+                />
+              ))}
+            </div>
+          )
         )}
 
         {message.preview && onConfirmPreview && (

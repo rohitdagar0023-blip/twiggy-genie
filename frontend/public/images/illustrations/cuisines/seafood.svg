@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Seafood cuisine illustration">
+  <rect width="80" height="80" rx="20" fill="#FFF8F0"/>
+  <circle cx="40" cy="40" r="28" fill="#FDEBD8"/>
+  <!-- Stylized coastal fish silhouette + wave -->
+  <path d="M18 39C24 27 42 25 54 39C42 53 24 51 18 39Z" fill="#EA580C"/>
+  <path d="M53 39L64 30V48L53 39Z" fill="#1C1917"/>
+  <circle cx="29" cy="37" r="2.5" fill="#FFF8F0"/>
+  <path d="M20 55C26 51 34 59 40 55C46 51 54 59 60 55" stroke="#1C1917" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

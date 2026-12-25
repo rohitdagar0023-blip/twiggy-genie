@@ -6,7 +6,7 @@ import {
 } from "@/lib/conversation-store";
 import { hasExplicitConfirmation } from "@/lib/genie-prompt";
 import { BACKEND_BASE_URL, getServerSessionToken } from "@/lib/session";
-import type { ChatMessageItem, OrderPreviewResponse, UserMe } from "@/lib/types";
+import type { CartResponse, ChatMessageItem, OrderPreviewResponse, UserMe } from "@/lib/types";
 
 export const maxDuration = 60;
 
@@ -61,9 +61,13 @@ export async function POST(req: Request) {
   }
 
   // 3. Parse user message.
-  let body: { threadId?: string; message?: string };
+  let body: { threadId?: string; message?: string; selectedDishIds?: string[] };
   try {
-    body = (await req.json()) as { threadId?: string; message?: string };
+    body = (await req.json()) as {
+      threadId?: string;
+      message?: string;
+      selectedDishIds?: string[];
+    };
   } catch {
     return Response.json({ error: "Invalid JSON request body." }, { status: 400 });
   }
@@ -72,6 +76,9 @@ export async function POST(req: Request) {
   if (!userText) {
     return Response.json({ error: "message is required." }, { status: 400 });
   }
+  const selectedDishIds = Array.isArray(body.selectedDishIds)
+    ? body.selectedDishIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0).slice(0, 20)
+    : undefined;
 
   // 4. Resolve authenticated user profile strictly from FastAPI (never trust client profile).
   let user: UserMe;
@@ -94,9 +101,17 @@ export async function POST(req: Request) {
     );
   }
 
-  // 5. Load user-isolated conversation history from secure server-side store.
+  // 5. Load user-isolated conversation history + authoritative backend cart in parallel.
   const threadId = body.threadId?.trim() || crypto.randomUUID();
-  const existingThread = await getUserConversation(user.id, threadId);
+  const [existingThread, activeCart] = await Promise.all([
+    getUserConversation(token, threadId).catch(() => null),
+    fetch(`${BACKEND_BASE_URL}/api/cart`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      cache: "no-store",
+    })
+      .then(async (r) => (r.ok ? ((await r.json()) as CartResponse) : null))
+      .catch(() => null),
+  ]);
   const priorMessages: ChatMessageItem[] = existingThread?.messages ?? [];
 
   const userMsg: ChatMessageItem = {
@@ -126,11 +141,13 @@ export async function POST(req: Request) {
           history: updatedHistory,
           latestUserText: userText,
           activePreview,
+          activeCart,
           confirmationCount,
+          selectedDishIds,
           sendEvent,
         });
 
-        await saveUserConversationMessages(user.id, threadId, [
+        await saveUserConversationMessages(token, threadId, [
           ...updatedHistory,
           assistantMsg,
         ]).catch(() => {});

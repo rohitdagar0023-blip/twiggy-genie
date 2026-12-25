@@ -33,6 +33,13 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-md flex-col justify-center px-4 py-12">
       <div className="animate-fade-up rounded-3xl border border-[var(--border)] bg-white p-8 shadow-sm">
+        <img
+          src="/images/brand/twiggy-wordmark.svg"
+          alt="Twiggy Genie"
+          width={210}
+          height={42}
+          className="mb-4 h-10 w-auto"
+        />
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
           Welcome back
         </p>

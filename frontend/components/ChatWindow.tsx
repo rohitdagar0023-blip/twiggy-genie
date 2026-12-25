@@ -1,17 +1,31 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { AlertCircle, Sparkles } from "lucide-react";
-import type { ChatMessageItem, OrderPreviewResponse } from "@/lib/types";
+import { AlertCircle, ArrowLeft, Sparkles } from "lucide-react";
+import type {
+  ChatMessageItem,
+  Dish,
+  GenieConversationState,
+  GenieTurnPhase,
+  OrderPreviewResponse,
+  UserMe,
+} from "@/lib/types";
 import { ChatInput } from "./ChatInput";
+import { CompareTray, type ComparableDishItem } from "./CompareTray";
+import { GenieWelcomeHub } from "./GenieWelcomeHub";
 import { MessageBubble } from "./MessageBubble";
 
-const SUGGESTED_PROMPTS = [
-  "Order something spicy under ₹300 that arrives in 30 minutes",
-  "Get me a light Jain lunch without gluten",
-  "Show open South Indian restaurants near me",
-  "Preview my current cart and total with charges",
-];
+const PHASE_BADGE: Record<GenieTurnPhase, { label: string; cls: string }> = {
+  discovery: { label: "Discovering", cls: "bg-[var(--accent-soft)] text-[var(--accent)]" },
+  cart_building: { label: "Building cart", cls: "bg-sky-50 text-sky-700" },
+  awaiting_approval: { label: "Awaiting approval", cls: "bg-amber-50 text-amber-800" },
+  awaiting_second_approval: {
+    label: "2nd approval (> ₹2,000)",
+    cls: "bg-red-50 text-red-700",
+  },
+  post_order: { label: "Order placed", cls: "bg-emerald-50 text-emerald-700" },
+};
 
 interface ChatWindowProps {
   messages: ChatMessageItem[];
@@ -20,6 +34,11 @@ interface ChatWindowProps {
   error?: string | null;
   onSend: (text: string) => void;
   onAddDish?: (dishId: string) => Promise<void> | void;
+  comparedItems?: ComparableDishItem[];
+  onToggleCompare?: (dish: Dish, reasons?: string[]) => void;
+  onRemoveCompare?: (dishId: string) => void;
+  onClearCompare?: () => void;
+  onAskFollowUp?: (dish: Dish) => void;
   onConfirmPreview?: (opts: {
     confirmed: boolean;
     secondConfirmed: boolean;
@@ -30,7 +49,14 @@ interface ChatWindowProps {
   addingDishId?: string | null;
   confirmSubmitting?: boolean;
   confirmError?: string | null;
+  token?: string | null;
+  user?: UserMe | null;
   userSummary?: string;
+  greetingName?: string | null;
+  cartCount?: number;
+  onOpenCart?: () => void;
+  onReplayIntro?: (origin: { x: number; y: number }) => void;
+  conversationState?: GenieConversationState | null;
 }
 
 export function ChatWindow({
@@ -40,16 +66,34 @@ export function ChatWindow({
   error = null,
   onSend,
   onAddDish,
+  comparedItems = [],
+  onToggleCompare,
+  onRemoveCompare,
+  onClearCompare,
+  onAskFollowUp,
   onConfirmPreview,
   onCancelPreview,
   addingDishId = null,
   confirmSubmitting = false,
   confirmError = null,
+  token = null,
+  user = null,
   userSummary,
+  greetingName = null,
+  cartCount = 0,
+  onOpenCart,
+  onReplayIntro,
+  conversationState = null,
 }: ChatWindowProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const comparedDishIds = new Set(comparedItems.map((i) => i.dish.id));
+  const firstName = greetingName?.trim().split(/\s+/)[0] || null;
 
   useEffect(() => {
+    if (messages.length === 0 && !isLoading) {
+      scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
     scrollRef.current?.scrollTo({
       top: scrollRef.current.scrollHeight,
       behavior: "smooth",
@@ -57,48 +101,71 @@ export function ChatWindow({
   }, [messages, isLoading]);
 
   return (
-    <section className="flex h-full min-h-[540px] flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
-      <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-white px-5 py-3.5 rounded-t-2xl">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-            <Sparkles className="h-4 w-4" />
-          </span>
-          <div>
-            <h1 className="text-sm font-bold text-[var(--ink)]">Genie Food Assistant</h1>
-            <p className="text-[11px] text-[var(--muted)]">
+    <section className="flex h-full min-h-0 flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+      <header className="flex items-center justify-between gap-2 rounded-t-2xl border-b border-[var(--border)] bg-white px-3 py-2.5 sm:px-5 sm:py-3.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <Link
+            href="/"
+            aria-label="Back to home"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] transition hover:bg-[#f2ece4] hover:text-[var(--ink)]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <img
+            src="/images/brand/genie-avatar.svg"
+            alt="Genie AI avatar"
+            width={36}
+            height={36}
+            className="h-8 w-8 shrink-0 rounded-full shadow-xs sm:h-9 sm:w-9"
+          />
+          <div className="min-w-0">
+            <h1 className="truncate text-sm font-bold text-[var(--ink)]">
+              {firstName ? `Hi ${firstName}! · Genie` : "Genie Food Concierge"}
+            </h1>
+            <p className="hidden truncate text-[11px] text-[var(--muted)] sm:block">
               {userSummary ?? "Diet, allergen, budget & confirmation checks enforced on server"}
             </p>
           </div>
         </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {onReplayIntro && (
+            <button
+              type="button"
+              aria-label="Replay Genie intro animation"
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                onReplayIntro({
+                  x: rect.left + rect.width / 2,
+                  y: rect.top + rect.height / 2,
+                });
+              }}
+              className="hidden h-8 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[11px] font-medium text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)] sm:inline-flex"
+            >
+              <Sparkles className="h-3 w-3 text-[var(--accent)]" />
+              Replay intro
+            </button>
+          )}
+          {conversationState && (
+            <span
+              className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold sm:px-2.5 sm:py-1 sm:text-[11px] ${
+                PHASE_BADGE[conversationState.phase].cls
+              }`}
+            >
+              {PHASE_BADGE[conversationState.phase].label}
+            </span>
+          )}
+        </div>
       </header>
 
-      <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
+      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-3 py-3 sm:space-y-5 sm:px-6 sm:py-5">
         {messages.length === 0 ? (
-          <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
-              <Sparkles className="h-6 w-6" />
-            </span>
-            <h2 className="mt-4 text-xl font-bold tracking-tight text-[var(--ink)]">
-              What are you craving today?
-            </h2>
-            <p className="mt-1.5 text-sm text-[var(--muted)]">
-              Every search, cart addition, and order respects your saved dietary rules, allergen
-              exclusions, budget, and explicit confirmation gate.
-            </p>
-
-            <div className="mt-6 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
-              {SUGGESTED_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => onSend(prompt)}
-                  className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-left text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/50"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-          </div>
+          <GenieWelcomeHub
+            token={token}
+            user={user}
+            onSend={onSend}
+            onAddDish={onAddDish}
+            addingDishId={addingDishId}
+          />
         ) : (
           messages.map((msg) => (
             <MessageBubble
@@ -106,6 +173,9 @@ export function ChatWindow({
               message={msg}
               streaming={streamingMessageId === msg.id}
               onAddDish={onAddDish}
+              onCompareDish={onToggleCompare}
+              comparedDishIds={comparedDishIds}
+              onAskFollowUp={onAskFollowUp}
               onConfirmPreview={onConfirmPreview}
               onCancelPreview={onCancelPreview}
               addingDishId={addingDishId}
@@ -117,9 +187,13 @@ export function ChatWindow({
 
         {isLoading && !streamingMessageId && (
           <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-white">
-              <Sparkles className="h-4 w-4" />
-            </span>
+            <img
+              src="/images/brand/genie-avatar.svg"
+              alt="Genie AI"
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0 rounded-full"
+            />
             <div className="inline-flex items-center gap-1 rounded-2xl border border-[var(--border)] bg-white px-4 py-3">
               <span className="typing-dot h-2 w-2 rounded-full bg-[var(--accent)]" />
               <span className="typing-dot h-2 w-2 rounded-full bg-[var(--accent)]" />
@@ -136,8 +210,41 @@ export function ChatWindow({
         )}
       </div>
 
-      <div className="space-y-2 border-t border-[var(--border)] bg-white px-4 py-3 rounded-b-2xl">
-        <ChatInput disabled={isLoading} onSend={onSend} />
+      <div className="safe-bottom space-y-2 rounded-b-2xl border-t border-[var(--border)] bg-white px-3 pt-2.5 sm:px-4 sm:pt-3">
+        {comparedItems.length > 0 && onRemoveCompare && onClearCompare && (
+          <CompareTray
+            items={comparedItems}
+            onRemove={onRemoveCompare}
+            onClear={onClearCompare}
+            onAddDish={onAddDish}
+            addingDishId={addingDishId}
+            onAskCompare={(dishes) =>
+              onSend(
+                `Compare ${dishes.map((d) => `${d.name} (${d.id})`).join(" vs ")} and recommend the best fit for my profile.`,
+              )
+            }
+          />
+        )}
+        {messages.length > 0 && !isLoading && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {["Show me another option", "Make it less spicy"].map((quickPrompt) => (
+              <button
+                key={quickPrompt}
+                type="button"
+                onClick={() => onSend(quickPrompt)}
+                className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/55 hover:text-[var(--accent)]"
+              >
+                {quickPrompt}
+              </button>
+            ))}
+          </div>
+        )}
+        <ChatInput
+          disabled={isLoading}
+          onSend={onSend}
+          onOpenCart={onOpenCart}
+          cartCount={cartCount}
+        />
         <p className="text-center text-[10px] text-[var(--muted)]">
           Empty allergen lists indicate no listed dataset allergens — not certified freedom from
           cross-contact.

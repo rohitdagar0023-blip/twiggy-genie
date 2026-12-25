@@ -271,7 +271,7 @@ def test_confirmation_expiry_invalidation_cross_user_and_reuse(db_available):
             db.add(UserProfile(user_id=user_a.id, diet="veg", allergens=[], city="Bengaluru"))
             cart_a = Cart(id=uuid.uuid4(), user_id=user_a.id, restaurant_id="R001", version=1)
             db.add(cart_a)
-            db.flush()
+            db.commit()
 
             # Create 5-minute confirmation token
             raw_token, conf = create_order_confirmation(
@@ -306,6 +306,39 @@ def test_confirmation_expiry_invalidation_cross_user_and_reuse(db_available):
                     now=now + timedelta(seconds=10),
                 )
             assert exc_cross.value.code == "invalid_confirmation_token"
+
+            # Price change between preview and checkout must invalidate confirmation
+            changed_items = [{"dish_id": "D0001", "quantity": 1, "unit_price": 399, "line_total": 399}]
+            with pytest.raises(CommerceError) as exc_price:
+                validate_and_lock_confirmation(
+                    db,
+                    user_id=user_a.id,
+                    raw_token=raw_token,
+                    confirmed=True,
+                    second_confirmed=False,
+                    expected_restaurant_id="R001",
+                    expected_cart_version=1,
+                    expected_items=changed_items,
+                    expected_total_amount=399,
+                    now=now + timedelta(seconds=10),
+                )
+            assert exc_price.value.code == "cart_changed"
+
+            # Completely fabricated confirmation token must be rejected
+            with pytest.raises(CommerceError) as exc_fake:
+                validate_and_lock_confirmation(
+                    db,
+                    user_id=user_a.id,
+                    raw_token="fake-invalid-confirmation-id",
+                    confirmed=True,
+                    second_confirmed=False,
+                    expected_restaurant_id="R001",
+                    expected_cart_version=1,
+                    expected_items=items,
+                    expected_total_amount=343,
+                    now=now + timedelta(seconds=10),
+                )
+            assert exc_fake.value.code == "invalid_confirmation_token"
 
             # Expired token (> 5 min) must be rejected
             with pytest.raises(CommerceError) as exc_exp:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_principal
@@ -14,6 +14,8 @@ from app.schemas.commerce import (
     CartItemUpdateRequest,
     CartResponse,
 )
+from app.schemas.engagement import CartSuggestionsResponse
+from app.services.analytics_service import track_event
 from app.services.auth_service import AuthenticatedPrincipal
 from app.services.cart_service import (
     add_item_to_cart,
@@ -22,6 +24,7 @@ from app.services.cart_service import (
     update_cart_item_quantity,
 )
 from app.services.policy import CommerceError
+from app.services.upsell_service import get_cart_suggestions
 
 router = APIRouter(prefix="/cart", tags=["cart"])
 
@@ -109,5 +112,38 @@ def delete_cart_item(
 ) -> CartResponse:
     try:
         return remove_cart_item(db, principal.user_id, item_id)
+    except CommerceError as exc:
+        _raise_http(exc)
+
+
+@router.get(
+    "/suggestions",
+    response_model=CartSuggestionsResponse,
+    summary="Complement Your Cart (optional safe add-ons)",
+    description=(
+        "Returns optional same-restaurant additions respecting diet, allergens, open status, "
+        "and remaining budget headroom. Never auto-adds items."
+    ),
+)
+def cart_suggestions(
+    limit: int = Query(default=3, ge=1, le=6),
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> CartSuggestionsResponse:
+    try:
+        resp = get_cart_suggestions(db, principal.user_id, limit=limit)
+        if resp.total > 0 and resp.restaurant_id:
+            track_event(
+                db,
+                event_name="addon_suggested",
+                user_id=principal.user_id,
+                source="api",
+                properties={
+                    "restaurant_id": resp.restaurant_id,
+                    "result_count": resp.total,
+                    "remaining_budget_inr": resp.budget_remaining_inr,
+                },
+            )
+        return resp
     except CommerceError as exc:
         _raise_http(exc)

@@ -98,6 +98,7 @@ export interface RestaurantSummary {
   price_band: number;
   distance_km: number | null;
   estimated_travel_minutes: number | null;
+  available_dishes_count?: number | null;
 }
 
 export interface RestaurantListResponse {
@@ -121,6 +122,7 @@ export interface Dish {
   price: number;
   prep_minutes: number;
   rating: number;
+  restaurant_rating?: number | null;
   distance_km: number | null;
   eta_minutes: number | null;
 }
@@ -242,15 +244,120 @@ export interface ToolTraceEntry {
   outputSummary?: string;
 }
 
+export type GenieTurnPhase =
+  | "discovery"
+  | "cart_building"
+  | "awaiting_approval"
+  | "awaiting_second_approval"
+  | "post_order";
+
+export interface DishRecommendation {
+  dish: Dish;
+  reasons: string[];
+}
+
+export interface GenieConversationState {
+  phase: GenieTurnPhase;
+  activeRestaurantId: string | null;
+  activeRestaurantName: string | null;
+  cartItemCount: number;
+  cartSubtotal: number;
+  budgetRemaining: number | null;
+  lastReferencedDish: {
+    id: string;
+    name: string;
+    restaurant_id: string;
+    spice_level?: number;
+  } | null;
+  selectedDishIds: string[];
+  shownDishIds: string[];
+  awaitingConfirmation: boolean;
+  requiresSecondConfirm: boolean;
+  confirmationCount: number;
+  previewTotal: number | null;
+}
+
 export interface ChatMessageItem {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: string;
   toolTraces?: ToolTraceEntry[];
+  restaurants?: RestaurantSummary[];
   dishes?: Dish[];
+  recommendations?: DishRecommendation[];
   preview?: OrderPreviewResponse;
+  conversationState?: GenieConversationState;
   error?: string;
+}
+
+export type RecommendationCollection =
+  | "smart"
+  | "quick_bites"
+  | "budget"
+  | "jain"
+  | "popular";
+
+export interface RecommendedDishItem {
+  dish: Dish;
+  score: number;
+  reasons: string[];
+}
+
+export interface RecommendationsResponse {
+  collection: RecommendationCollection;
+  city: string;
+  applied_diet: string;
+  enforced_excluded_allergens: string[];
+  budget_cap_inr: number | null;
+  total: number;
+  items: RecommendedDishItem[];
+  popular_restaurants: RestaurantSummary[];
+}
+
+export interface SmartComboItem {
+  combo_id: string;
+  restaurant_id: string;
+  restaurant_name: string;
+  cuisine: string;
+  city: string;
+  items: Dish[];
+  combined_price: number;
+  eta_minutes: number;
+  within_budget: boolean | null;
+  reasons: string[];
+}
+
+export interface SmartCombosResponse {
+  city: string;
+  applied_diet: string;
+  enforced_excluded_allergens: string[];
+  budget_cap_inr: number | null;
+  total: number;
+  items: SmartComboItem[];
+}
+
+export interface CartSuggestionsResponse {
+  restaurant_id: string | null;
+  restaurant_name: string | null;
+  budget_remaining_inr: number | null;
+  total: number;
+  items: RecommendedDishItem[];
+}
+
+export interface SkippedReorderItem {
+  dish_id: string;
+  dish_name: string;
+  reason: string;
+}
+
+export interface ReorderResponse {
+  order_id: string;
+  restaurant_id: string;
+  restaurant_name: string;
+  added_count: number;
+  skipped_items: SkippedReorderItem[];
+  cart: CartResponse;
 }
 
 export interface ChatThread {

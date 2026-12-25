@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Twiggy Genie icon">
+  <rect width="64" height="64" rx="18" fill="#EA580C"/>
+  <circle cx="32" cy="34" r="22" fill="#F97316" opacity="0.45"/>
+  <path d="M16 40C16 31.1634 23.1634 24 32 24C40.8366 24 48 31.1634 48 40H16Z" fill="#FFF8F0"/>
+  <rect x="13" y="42.5" width="38" height="4.5" rx="2.25" fill="#FFF8F0"/>
+  <path d="M32 11L34.3 16.2L39.5 18.5L34.3 20.8L32 26L29.7 20.8L24.5 18.5L29.7 16.2L32 11Z" fill="#FDE68A"/>
+  <circle cx="46" cy="18" r="2.2" fill="#FFF8F0" opacity="0.85"/>
+</svg>

@@ -1,18 +1,23 @@
-import { API_BASE_URL } from "./config";
+import { API_BASE_URL } from "./config.ts";
 import type {
   Address,
   AuthTokenResponse,
   CartResponse,
+  CartSuggestionsResponse,
   DietType,
   DishListResponse,
   OrderListResponse,
   OrderPreviewResponse,
   OrderResponse,
+  RecommendationCollection,
+  RecommendationsResponse,
+  ReorderResponse,
   RestaurantListResponse,
   RestaurantMenuResponse,
   RestaurantSummary,
+  SmartCombosResponse,
   UserMe,
-} from "./types";
+} from "./types.ts";
 
 export interface HealthStatus {
   status: string;
@@ -303,5 +308,85 @@ export async function cancelOrderRequest(
     method: "POST",
     token,
     body: JSON.stringify(reason ? { reason } : {}),
+  });
+}
+
+// Discovery, Smart Combos, Complement Your Cart, Reorder & Analytics
+export async function fetchRecommendations(
+  token: string,
+  params: {
+    collection?: RecommendationCollection;
+    city?: string;
+    cuisine?: string;
+    max_price?: number;
+    limit?: number;
+  } = {},
+): Promise<RecommendationsResponse> {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== "") qs.set(k, String(v));
+  });
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return request<RecommendationsResponse>(`/api/recommendations${suffix}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function fetchSmartCombos(
+  token: string,
+  params: {
+    city?: string;
+    cuisine?: string;
+    max_budget?: number;
+    limit?: number;
+  } = {},
+): Promise<SmartCombosResponse> {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== "") qs.set(k, String(v));
+  });
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return request<SmartCombosResponse>(`/api/combos${suffix}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function fetchCartSuggestions(
+  token: string,
+  limit = 3,
+): Promise<CartSuggestionsResponse> {
+  return request<CartSuggestionsResponse>(`/api/cart/suggestions?limit=${limit}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function reorderOrderRequest(
+  token: string,
+  orderId: string,
+  replaceCart = true,
+): Promise<ReorderResponse> {
+  return request<ReorderResponse>(`/api/orders/${encodeURIComponent(orderId)}/reorder`, {
+    method: "POST",
+    token,
+    body: JSON.stringify({ replace_cart: replaceCart }),
+  });
+}
+
+export async function trackEventRequest(
+  token: string,
+  payload: {
+    event_name: string;
+    source?: "web" | "chat";
+    session_id?: string;
+    properties?: Record<string, string | number | boolean | null>;
+  },
+): Promise<{ ok: boolean; event_id: string | null }> {
+  return request<{ ok: boolean; event_id: string | null }>("/api/analytics/events", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
   });
 }

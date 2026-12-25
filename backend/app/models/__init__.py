@@ -15,6 +15,8 @@ from app.models.commerce import (
     OrderEvent,
     OrderItem,
 )
+from app.models.conversation import Conversation, ConversationMessage
+from app.models.engagement import ProductEvent
 from app.models.user import ALLOWED_DIETS, AccessToken, Address, User, UserProfile
 
 __all__ = [
@@ -25,12 +27,15 @@ __all__ = [
     "Address",
     "Cart",
     "CartItem",
+    "Conversation",
+    "ConversationMessage",
     "Dish",
     "DishAllergen",
     "Order",
     "OrderConfirmation",
     "OrderEvent",
     "OrderItem",
+    "ProductEvent",
     "Restaurant",
     "User",
     "UserProfile",

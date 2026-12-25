@@ -159,8 +159,9 @@ export default function OnboardingPreferencesPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Default city</label>
+              <label htmlFor="pref-city" className="text-xs font-semibold">Default city</label>
               <select
+                id="pref-city"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
@@ -173,8 +174,9 @@ export default function OnboardingPreferencesPage() {
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Default spending budget (₹)</label>
+              <label htmlFor="pref-budget" className="text-xs font-semibold">Default spending budget (₹)</label>
               <input
+                id="pref-budget"
                 type="number"
                 min={1}
                 value={budget}
@@ -186,8 +188,9 @@ export default function OnboardingPreferencesPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold">Primary delivery address</label>
+            <label htmlFor="pref-address" className="text-xs font-semibold">Primary delivery address</label>
             <input
+              id="pref-address"
               type="text"
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
@@ -211,15 +214,15 @@ export default function OnboardingPreferencesPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button
               type="button"
-              onClick={() => router.push("/")}
-              className="rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:bg-[#f2ece4]"
+              onClick={() => router.push("/chat")}
+              className="min-h-[44px] rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:bg-[#f2ece4]"
             >
               Go to Genie Chat
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
+              className="min-h-[44px] rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save preferences"}
             </button>

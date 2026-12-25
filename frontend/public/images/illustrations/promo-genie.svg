@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 320" fill="none" role="img" aria-label="Genie AI promotional artwork">
+  <rect width="460" height="320" rx="28" fill="#1C1917"/>
+  <circle cx="380" cy="54" r="120" fill="#EA580C" opacity="0.28"/>
+  <circle cx="70" cy="280" r="110" fill="#F97316" opacity="0.16"/>
+  <!-- Mock chat concierge panel -->
+  <rect x="44" y="42" width="236" height="236" rx="20" fill="#FFF8F0"/>
+  <rect x="64" y="64" width="124" height="30" rx="12" fill="#1C1917"/>
+  <rect x="78" y="76" width="92" height="6" rx="3" fill="#FFF8F0"/>
+  <rect x="64" y="108" width="192" height="72" rx="14" fill="#FFFFFF" stroke="#E7DDD1" stroke-width="1.5"/>
+  <rect x="76" y="120" width="52" height="48" rx="10" fill="#FED7AA"/>
+  <circle cx="102" cy="146" r="14" fill="#EA580C"/>
+  <circle cx="102" cy="146" r="8" fill="#FFF8F0"/>
+  <rect x="140" y="126" width="96" height="7" rx="3.5" fill="#1C1917"/>
+  <rect x="140" y="140" width="70" height="6" rx="3" fill="#78716C"/>
+  <rect x="140" y="153" width="44" height="12" rx="6" fill="#ECFDF5"/>
+  <rect x="64" y="196" width="192" height="34" rx="12" fill="#EA580C"/>
+  <rect x="108" y="210" width="104" height="6" rx="3" fill="#FFF8F0"/>
+  <rect x="64" y="244" width="136" height="10" rx="5" fill="#E7DDD1"/>
+  <!-- Right floating status cards -->
+  <g transform="translate(262 72)">
+    <rect width="154" height="62" rx="16" fill="#292524" stroke="#44403C" stroke-width="1.5"/>
+    <circle cx="30" cy="31" r="15" fill="#EA580C"/>
+    <path d="M30 22L32.1 26.9L37 29L32.1 31.1L30 36L27.9 31.1L23 29L27.9 26.9L30 22Z" fill="#FFF8F0"/>
+    <rect x="56" y="21" width="74" height="7" rx="3.5" fill="#FFF8F0"/>
+    <rect x="56" y="34" width="52" height="6" rx="3" fill="#FDBA74"/>
+  </g>
+  <g transform="translate(284 156)">
+    <rect width="138" height="62" rx="16" fill="#292524" stroke="#44403C" stroke-width="1.5"/>
+    <circle cx="30" cy="31" r="15" fill="#064E3B"/>
+    <path d="M23.5 31.5L27.8 35.8L36.5 26.5" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="55" y="21" width="62" height="7" rx="3.5" fill="#FFF8F0"/>
+    <rect x="55" y="34" width="44" height="6" rx="3" fill="#A8A29E"/>
+  </g>
+  <g transform="translate(256 238)">
+    <rect width="144" height="44" rx="14" fill="#EA580C"/>
+    <rect x="20" y="18" width="104" height="8" rx="4" fill="#FFF8F0"/>
+  </g>
+</svg>

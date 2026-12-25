@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 56" fill="none" role="img" aria-label="Twiggy Genie wordmark">
+  <!-- Emblem: orange rounded square with stylized cloche + 4-point genie spark -->
+  <rect x="4" y="6" width="44" height="44" rx="13" fill="#EA580C"/>
+  <path d="M14 34C14 27.3726 19.3726 22 26 22C32.6274 22 38 27.3726 38 34H14Z" fill="#FFF8F0"/>
+  <rect x="12" y="36" width="28" height="3.5" rx="1.75" fill="#FFF8F0"/>
+  <path d="M26 13L27.5 16.5L31 18L27.5 19.5L26 23L24.5 19.5L21 18L24.5 16.5L26 13Z" fill="#FDE68A"/>
+  <!-- Wordmark typography (system-safe geometric sans paths/text) -->
+  <text x="60" y="30" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="800" letter-spacing="-0.6" fill="#1C1917">Twiggy</text>
+  <text x="142" y="30" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="700" letter-spacing="-0.4" fill="#EA580C">Genie</text>
+  <text x="61" y="45" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="600" letter-spacing="1.4" fill="#78716C">SAFE AI FOOD ORDERING</text>
+</svg>

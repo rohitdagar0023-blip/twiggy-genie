@@ -75,11 +75,44 @@ def get_user_delivery_coords(
     return address, None, None
 
 
+def _safe_dish_counts_by_restaurant(
+    session: Session,
+    restaurant_ids: list[str],
+    profile: UserProfile,
+) -> dict[str, int]:
+    """Count dishes matching the user's saved diet & allergen exclusions per restaurant."""
+    if not restaurant_ids:
+        return {}
+    allowed_vegs = intersect_veg_type_filter(profile.diet, None)
+    excluded = effective_excluded_allergens(profile.allergens, None)
+    stmt = (
+        select(Dish.restaurant_id, func.count(Dish.id))
+        .where(
+            Dish.restaurant_id.in_(restaurant_ids),
+            Dish.veg_type.in_(allowed_vegs),
+        )
+    )
+    if profile.diet == "jain":
+        stmt = stmt.where(Dish.jain_friendly.is_(True))
+    if excluded:
+        stmt = stmt.where(
+            ~exists(
+                select(DishAllergen.dish_id).where(
+                    DishAllergen.dish_id == Dish.id,
+                    DishAllergen.allergen.in_(excluded),
+                )
+            )
+        )
+    stmt = stmt.group_by(Dish.restaurant_id)
+    return {str(rid): int(cnt) for rid, cnt in session.execute(stmt).all()}
+
+
 def _build_restaurant_summary(
     restaurant: Restaurant,
     user_lat: float | None,
     user_lng: float | None,
     at_time: datetime | None = None,
+    available_dishes_count: int | None = None,
 ) -> RestaurantSummary:
     avail = evaluate_restaurant_availability(restaurant, at_time=at_time)
     untrusted_desc = wrap_untrusted_catalog_text(restaurant.description)
@@ -107,6 +140,7 @@ def _build_restaurant_summary(
         price_band=restaurant.price_band,
         distance_km=distance_km,
         estimated_travel_minutes=travel_minutes,
+        available_dishes_count=available_dishes_count,
     )
 
 
@@ -141,6 +175,7 @@ def _build_dish_response(
         price=dish.price,
         prep_minutes=dish.prep_minutes,
         rating=float(dish.rating),
+        restaurant_rating=float(restaurant.rating),
         distance_km=distance_km,
         eta_minutes=eta_minutes,
     )
@@ -186,8 +221,18 @@ def search_restaurants(
 
     stmt = stmt.order_by(Restaurant.rating.desc(), Restaurant.id.asc())
     rows = list(session.scalars(stmt))
+    dish_counts = _safe_dish_counts_by_restaurant(session, [r.id for r in rows], profile)
 
-    summaries = [_build_restaurant_summary(r, user_lat, user_lng, at_time=at_time) for r in rows]
+    summaries = [
+        _build_restaurant_summary(
+            r,
+            user_lat,
+            user_lng,
+            at_time=at_time,
+            available_dishes_count=dish_counts.get(r.id, 0),
+        )
+        for r in rows
+    ]
 
     if is_open is True:
         summaries = [s for s in summaries if s.is_currently_open]
@@ -219,8 +264,16 @@ def get_restaurant_detail(
             status_code=404,
             code="restaurant_not_found",
         )
+    profile = get_user_profile_or_error(session, user_id)
     _, user_lat, user_lng = get_user_delivery_coords(session, user_id)
-    return _build_restaurant_summary(restaurant, user_lat, user_lng, at_time=at_time)
+    counts = _safe_dish_counts_by_restaurant(session, [restaurant.id], profile)
+    return _build_restaurant_summary(
+        restaurant,
+        user_lat,
+        user_lng,
+        at_time=at_time,
+        available_dishes_count=counts.get(restaurant.id, 0),
+    )
 
 
 def search_dishes(
