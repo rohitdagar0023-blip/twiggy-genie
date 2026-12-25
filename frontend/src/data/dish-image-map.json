@@ -126,8 +126,8 @@
         "special": 8
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Bhel Puri": {
       "baseName": "Bhel Puri",
@@ -148,8 +148,8 @@
         "special": 10
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Butter Chicken": {
       "baseName": "Butter Chicken",
@@ -170,8 +170,8 @@
         "special": 10
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Chettinad Chicken": {
       "baseName": "Chettinad Chicken",
@@ -192,8 +192,8 @@
         "special": 13
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Chicken Kathi Roll": {
       "baseName": "Chicken Kathi Roll",
@@ -214,8 +214,8 @@
         "special": 4
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Chilli Paneer": {
       "baseName": "Chilli Paneer",
@@ -236,8 +236,8 @@
         "special": 12
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Chocolate Brownie": {
       "baseName": "Chocolate Brownie",
@@ -258,8 +258,8 @@
         "special": 17
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Chole Bhature": {
       "baseName": "Chole Bhature",
@@ -280,8 +280,8 @@
         "special": 6
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Crab Masala": {
       "baseName": "Crab Masala",
@@ -302,8 +302,8 @@
         "special": 25
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Dabeli": {
       "baseName": "Dabeli",
@@ -324,8 +324,8 @@
         "special": 6
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Dal Makhani": {
       "baseName": "Dal Makhani",
@@ -346,8 +346,8 @@
         "special": 8
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Egg Biryani": {
       "baseName": "Egg Biryani",
@@ -368,8 +368,8 @@
         "special": 17
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Egg Fried Rice": {
       "baseName": "Egg Fried Rice",
@@ -390,8 +390,8 @@
         "special": 9
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Fish Fry": {
       "baseName": "Fish Fry",
@@ -412,8 +412,8 @@
         "special": 16
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Fruit Custard": {
       "baseName": "Fruit Custard",
@@ -434,8 +434,8 @@
         "special": 12
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Grilled Chicken Bowl": {
       "baseName": "Grilled Chicken Bowl",
@@ -456,8 +456,8 @@
         "special": 15
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Gulab Jamun": {
       "baseName": "Gulab Jamun",
@@ -478,8 +478,8 @@
         "special": 10
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Hyderabadi Chicken Biryani": {
       "baseName": "Hyderabadi Chicken Biryani",
@@ -500,8 +500,8 @@
         "special": 12
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Idli Sambar": {
       "baseName": "Idli Sambar",
@@ -522,8 +522,8 @@
         "special": 6
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Jeera Rice": {
       "baseName": "Jeera Rice",
@@ -544,8 +544,8 @@
         "special": 6
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Kadai Paneer": {
       "baseName": "Kadai Paneer",
@@ -566,8 +566,8 @@
         "special": 6
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Kung Pao Chicken": {
       "baseName": "Kung Pao Chicken",
@@ -588,8 +588,8 @@
         "special": 8
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Lemon Rice": {
       "baseName": "Lemon Rice",
@@ -610,8 +610,8 @@
         "special": 7
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Masala Dosa": {
       "baseName": "Masala Dosa",
@@ -632,8 +632,8 @@
         "special": 14
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Medu Vada": {
       "baseName": "Medu Vada",
@@ -654,8 +654,8 @@
         "special": 13
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Millet Khichdi": {
       "baseName": "Millet Khichdi",
@@ -676,8 +676,8 @@
         "special": 13
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Mutton Biryani": {
       "baseName": "Mutton Biryani",
@@ -698,8 +698,8 @@
         "special": 14
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Mysore Masala Dosa": {
       "baseName": "Mysore Masala Dosa",
@@ -720,8 +720,8 @@
         "special": 14
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Paneer Biryani": {
       "baseName": "Paneer Biryani",
@@ -742,8 +742,8 @@
         "special": 14
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Paneer Butter Masala": {
       "baseName": "Paneer Butter Masala",
@@ -764,8 +764,8 @@
         "special": 7
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Paneer Tikka Salad": {
       "baseName": "Paneer Tikka Salad",
@@ -786,8 +786,8 @@
         "special": 22
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Pani Puri": {
       "baseName": "Pani Puri",
@@ -808,8 +808,8 @@
         "special": 13
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Pav Bhaji": {
       "baseName": "Pav Bhaji",
@@ -830,8 +830,8 @@
         "special": 14
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Peanut Chikki": {
       "baseName": "Peanut Chikki",
@@ -852,8 +852,8 @@
         "special": 8
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Prawn Curry": {
       "baseName": "Prawn Curry",
@@ -874,8 +874,8 @@
         "special": 24
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Quinoa Salad": {
       "baseName": "Quinoa Salad",
@@ -896,8 +896,8 @@
         "special": 15
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Rasmalai": {
       "baseName": "Rasmalai",
@@ -918,8 +918,8 @@
         "special": 8
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Rava Upma": {
       "baseName": "Rava Upma",
@@ -940,8 +940,8 @@
         "special": 12
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Rogan Josh": {
       "baseName": "Rogan Josh",
@@ -962,8 +962,8 @@
         "special": 9
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Schezwan Fried Rice": {
       "baseName": "Schezwan Fried Rice",
@@ -984,8 +984,8 @@
         "special": 7
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Sprouts Chaat": {
       "baseName": "Sprouts Chaat",
@@ -1006,8 +1006,8 @@
         "special": 19
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Vada Pav": {
       "baseName": "Vada Pav",
@@ -1028,8 +1028,8 @@
         "special": 17
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Veg Dum Biryani": {
       "baseName": "Veg Dum Biryani",
@@ -1050,8 +1050,8 @@
         "special": 13
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Veg Hakka Noodles": {
       "baseName": "Veg Hakka Noodles",
@@ -1072,8 +1072,8 @@
         "special": 7
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Veg Manchurian": {
       "baseName": "Veg Manchurian",
@@ -1094,8 +1094,8 @@
         "special": 20
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     },
     "Veg Thali (Coastal)": {
       "baseName": "Veg Thali (Coastal)",
@@ -1116,8 +1116,8 @@
         "special": 20
       },
       "imageType": "dish_photo",
-      "verified": false,
-      "status": "missing"
+      "verified": true,
+      "status": "verified"
     }
   },
   "systemAssets": {
