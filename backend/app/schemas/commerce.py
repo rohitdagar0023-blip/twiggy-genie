@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 import uuid
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from app.schemas.common import OrderStatus, VegType
 
@@ -170,6 +170,12 @@ class OrderPreviewResponse(BaseModel):
     confirmation_expires_at: datetime
     warnings: list[str] = Field(default_factory=list)
     allergen_notice: str | None = None
+
+    @computed_field
+    @property
+    def confirmation_id(self) -> str:
+        """Alias matching the MCP `place_order(confirmation_id=...)` parameter name."""
+        return self.confirmation_token
 
 
 class OrderPlaceRequest(BaseModel):

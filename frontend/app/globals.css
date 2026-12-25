@@ -37,6 +37,32 @@ body {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
+@keyframes voiceWave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.voice-wave-bar {
+  animation: voiceWave 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes genieBreath {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-2px) scale(1.03); }
+}
+
+.genie-breath {
+  animation: genieBreath 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-wave-bar,
+  .genie-breath {
+    animation: none !important;
+  }
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;

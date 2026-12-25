@@ -193,6 +193,7 @@ export interface OrderPreviewResponse {
   requires_second_confirm: boolean;
   confirmations_required: number;
   confirmation_token: string;
+  confirmation_id?: string;
   confirmation_expires_at: string;
   warnings: string[];
   allergen_notice: string | null;
@@ -287,6 +288,7 @@ export interface ChatMessageItem {
   dishes?: Dish[];
   recommendations?: DishRecommendation[];
   preview?: OrderPreviewResponse;
+  order?: OrderResponse;
   conversationState?: GenieConversationState;
   error?: string;
 }

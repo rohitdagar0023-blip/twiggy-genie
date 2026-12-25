@@ -17,6 +17,7 @@ import type {
   DishRecommendation,
   GenieConversationState,
   OrderPreviewResponse,
+  OrderResponse,
   RestaurantSummary,
   ToolTraceEntry,
   UserMe,
@@ -35,6 +36,7 @@ export type GenieStreamEvent =
   | { type: "tool_error"; trace: ToolTraceEntry }
   | { type: "text_delta"; text: string }
   | { type: "preview"; preview: OrderPreviewResponse }
+  | { type: "order"; order: OrderResponse }
   | { type: "restaurants"; restaurants: RestaurantSummary[] }
   | { type: "dishes"; dishes: Dish[] }
   | { type: "recommendations"; recommendations: DishRecommendation[] }
@@ -109,6 +111,7 @@ export async function runGenieAgent(
   const traces: ToolTraceEntry[] = [];
   let assistantText = "";
   let previewEmitted: OrderPreviewResponse | undefined;
+  let orderEmitted: OrderResponse | undefined;
   let restaurantsEmitted: RestaurantSummary[] = [];
   let dishesEmitted: Dish[] = [];
   let recommendationsEmitted: DishRecommendation[] = [];
@@ -250,6 +253,8 @@ export async function runGenieAgent(
           } else if (toolName === "place_order" && payload && payload.id) {
             cartUpdated = true;
             orderPlacedThisTurn = true;
+            orderEmitted = payload as unknown as OrderResponse;
+            opts.sendEvent({ type: "order", order: orderEmitted });
             outSummary = `Order ${String(payload.id).slice(0, 8)} · ${String(payload.status)}`;
           } else if (toolName === "track_order" && payload && payload.status) {
             outSummary = `Status: ${String(payload.status)}`;
@@ -367,6 +372,7 @@ export async function runGenieAgent(
     recommendations:
       recommendationsEmitted.length > 0 ? recommendationsEmitted : undefined,
     preview: previewEmitted,
+    order: orderEmitted,
     conversationState: finalState,
     error: streamError,
   };

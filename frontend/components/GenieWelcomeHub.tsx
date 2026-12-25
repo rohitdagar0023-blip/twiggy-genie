@@ -5,12 +5,19 @@ import { useEffect, useState } from "react";
 import {
   Clock,
   Flame,
+  HeartHandshake,
+  Leaf,
+  Moon,
   Plus,
   RotateCcw,
+  Salad,
+  ShieldCheck,
   Shuffle,
   Sparkles,
   Star,
+  Utensils,
   Wallet,
+  Zap,
 } from "lucide-react";
 import { fetchOrders, fetchRecommendations } from "@/lib/api";
 import type {
@@ -21,11 +28,91 @@ import type {
 } from "@/lib/types";
 import { DishImage } from "./DishImage";
 
-const CONCIERGE_PROMPTS = [
-  "Match my taste and pick 4 diverse open dishes",
-  "Find something under ₹250 arriving quickly",
-  "Skip the usuals and surprise me safely",
-  "Show a mild high-rated meal matching my diet",
+const STARTER_IDEA_CARDS = [
+  {
+    icon: Sparkles,
+    title: "I'm hungry but can't decide.",
+    tag: "Match my taste",
+    prompt: "I'm hungry but can't decide. Help me narrow down a few open dishes matching my profile.",
+  },
+  {
+    icon: Flame,
+    title: "Bhai ₹250 ke andar spicy meal dikha.",
+    tag: "Hinglish",
+    prompt: "Bhai ₹250 ke andar koi spicy open meal dikha jo meri diet aur allergens ke hisaab se safe ho.",
+  },
+  {
+    icon: Wallet,
+    title: "Find something delicious under ₹200.",
+    tag: "Budget friendly",
+    prompt: "Find something delicious under ₹200 from open restaurants near me.",
+  },
+  {
+    icon: Leaf,
+    title: "Find a Jain-friendly meal.",
+    tag: "Jain safe",
+    prompt: "Find a Jain-friendly open meal near me matching my allergens and budget.",
+  },
+  {
+    icon: Salad,
+    title: "Something healthy but satisfying.",
+    tag: "Balanced pick",
+    prompt: "Suggest something healthy but satisfying from open restaurants near me.",
+  },
+  {
+    icon: Shuffle,
+    title: "Surprise me with something new.",
+    tag: "Explore",
+    prompt: "Surprise me with something new and different from open restaurants matching my profile.",
+  },
+];
+
+function getIstMealMood(): { badge: string; prompt: string } {
+  const hourStr = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "numeric",
+    hour12: false,
+  }).format(new Date());
+  const hour = Number.parseInt(hourStr, 10);
+  if (hour >= 5 && hour < 11) {
+    return {
+      badge: "Morning breakfast · IST",
+      prompt: "Suggest quick breakfast dishes open right now near me matching my profile.",
+    };
+  }
+  if (hour >= 11 && hour < 16) {
+    return {
+      badge: "Lunch rush · IST",
+      prompt: "Suggest a filling lunch with a fast ETA from open restaurants near me.",
+    };
+  }
+  if (hour >= 16 && hour < 19) {
+    return {
+      badge: "Evening snacks · IST",
+      prompt: "Suggest quick evening snacks under ₹200 from open restaurants near me.",
+    };
+  }
+  if (hour >= 19 && hour < 23) {
+    return {
+      badge: "Dinner cravings · IST",
+      prompt: "Suggest top-rated dinner picks open right now near me matching my profile.",
+    };
+  }
+  return {
+    badge: "Late-night kitchens · IST",
+    prompt: "Check which restaurants are currently open right now for late-night food near me.",
+  };
+}
+
+const CRAVING_CHIPS = [
+  { label: "Comfort Food", icon: HeartHandshake, prompt: "Find comforting, highly rated open dishes near me." },
+  { label: "Something Spicy", icon: Flame, prompt: "Show spicy open dishes (spice level 4 or 5) matching my profile." },
+  { label: "Quick Bites", icon: Zap, prompt: "Find quick open bites with the shortest ETA near me." },
+  { label: "Budget Friendly", icon: Wallet, prompt: "Find the best value open dishes under ₹200 near me." },
+  { label: "Sweet Treats", icon: Sparkles, prompt: "Show open dessert and sweet treat options near me." },
+  { label: "High Rated", icon: Star, prompt: "Show the highest-rated open dishes matching my profile." },
+  { label: "Vegetarian Favourites", icon: Leaf, prompt: "Show top vegetarian open dishes matching my profile." },
+  { label: "Late Night Cravings", icon: Moon, prompt: "Check which restaurants are currently open right now for late-night food near me." },
 ];
 
 interface ConciergeRailProps {
@@ -71,7 +158,7 @@ function ConciergeDishRail({
         {items.slice(0, 5).map(({ dish, reasons }) => (
           <article
             key={dish.id}
-            className="group flex w-[210px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-2.5 shadow-xs transition hover:border-[var(--accent)]/50 hover:shadow-md sm:w-[224px]"
+            className="group flex w-[212px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-2.5 shadow-xs transition hover:border-[var(--accent)]/50 hover:shadow-md sm:w-[228px]"
           >
             <div>
               <DishImage
@@ -106,7 +193,7 @@ function ConciergeDishRail({
               </div>
               {reasons[0] && (
                 <p className="mt-1.5 line-clamp-1 rounded-md bg-[var(--accent-soft)]/55 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-text)]">
-                  {reasons[0]}
+                  Why: {reasons[0]}
                 </p>
               )}
             </div>
@@ -147,9 +234,9 @@ interface GenieWelcomeHubProps {
 }
 
 /**
- * First-screen food concierge hub inside /chat.
- * Displays real backend-driven personalized sections ONLY when valid user data
- * or discovery results exist — never invents fake dishes or simulated order trends.
+ * Twiggy Genie's signature food-concierge welcome screen.
+ * Grounded strictly in real backend recommendations and order history —
+ * never invents dishes, ratings, prices, discounts, or allergen safety claims.
  */
 export function GenieWelcomeHub({
   token,
@@ -166,6 +253,13 @@ export function GenieWelcomeHub({
   const [budgetCap, setBudgetCap] = useState<number>(200);
   const [usuals, setUsuals] = useState<OrderResponse[]>([]);
   const [loading, setLoading] = useState(false);
+  const [istMood, setIstMood] = useState<{ badge: string; prompt: string } | null>(null);
+
+  const firstName = user?.full_name?.trim().split(/\s+/)[0] || null;
+
+  useEffect(() => {
+    setIstMood(getIstMealMood());
+  }, []);
 
   useEffect(() => {
     if (!token || !user) {
@@ -197,7 +291,6 @@ export function GenieWelcomeHub({
         const popularItems = popularRes?.items ?? [];
 
         setMatchTaste(smartItems);
-        // "Something similar": prefer Jain/distinct curated picks not already shown in Match my taste.
         const simPool = [...(jainRes?.items ?? []), ...popularItems].filter(
           (item, idx, arr) =>
             !smartIds.has(item.dish.id) &&
@@ -226,61 +319,133 @@ export function GenieWelcomeHub({
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 py-2">
-      {/* Concierge Welcome Hero */}
-      <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-gradient-to-br from-[#fff8f0] via-white to-[#f6effc] p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5 text-left">
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
-              <Sparkles className="h-3 w-3" />
-              Hi there!
-            </p>
+    <div className="mx-auto w-full max-w-3xl space-y-6 pb-3 pt-1">
+      {/* Warm Editorial Concierge Welcome */}
+      <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-gradient-to-br from-[#fff8f0] via-white to-[#f6effb] p-5 shadow-xs sm:p-7">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2 text-left">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
+                <Utensils className="h-3 w-3" />
+                {firstName ? `Welcome back, ${firstName}` : "Twiggy Food Concierge"}
+              </span>
+              {istMood && (
+                <button
+                  type="button"
+                  onClick={() => onSend(istMood.prompt)}
+                  className="inline-flex items-center gap-1 rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[11px] font-semibold text-purple-800 transition hover:border-purple-300 hover:bg-purple-100"
+                >
+                  <Clock className="h-3 w-3" />
+                  {istMood.badge}
+                </button>
+              )}
+            </div>
             <h2 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-              What do you feel like eating?
+              Hey! What are we craving today?
             </h2>
-            <p className="max-w-lg text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-              {user
-                ? `Searching safely for ${user.profile.diet.toUpperCase()} dishes in ${user.profile.city}${
-                    user.profile.allergens.length > 0
-                      ? ` · blocking ${user.profile.allergens.join(", ")}`
-                      : ""
-                  }. Every suggestion uses real MCP tools.`
-                : "Your personal AI food concierge. Sign in to unlock personalized picks, live cart sync, and safe MCP ordering."}
+            <p className="max-w-lg text-sm leading-relaxed text-[var(--muted)]">
+              Something comforting, something spicy, or maybe something completely unexpected?
             </p>
-          </div>
-          <img
-            src="/images/brand/brand-illustration.svg"
-            alt="Twiggy Genie food concierge"
-            width={160}
-            height={114}
-            className="hidden h-auto w-36 shrink-0 rounded-2xl border border-[var(--border)] bg-white shadow-xs sm:block"
-          />
-        </div>
 
-        {/* Suggested Prompts */}
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {CONCIERGE_PROMPTS.map((prompt) => (
+            {/* Saved Food Preferences Strip (only when authenticated) */}
+            {user && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                  <ShieldCheck className="h-3 w-3" />
+                  {user.profile.diet.toUpperCase()}
+                </span>
+                <span className="rounded-full border border-[var(--border)] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink)]">
+                  {user.profile.city}
+                </span>
+                {user.profile.default_budget !== null && (
+                  <span className="rounded-full border border-[var(--border)] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink)] tabular-nums">
+                    Budget ₹{user.profile.default_budget}
+                  </span>
+                )}
+                {user.profile.allergens.length > 0 && (
+                  <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[11px] font-medium text-orange-900">
+                    No {user.profile.allergens.join(", ")}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="genie-breath relative hidden shrink-0 sm:block">
+            <img
+              src="/images/brand/genie-avatar.svg"
+              alt="Genie food concierge"
+              width={84}
+              height={84}
+              className="h-20 w-20 rounded-full border-4 border-white shadow-md"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Section 1: A few ideas to get us started (6 cards) */}
+      <section aria-labelledby="genie-ideas-heading" className="space-y-3 text-left">
+        <div className="px-0.5">
+          <h3 id="genie-ideas-heading" className="text-sm font-bold text-[var(--ink)]">
+            A few ideas to get us started
+          </h3>
+          <p className="text-[11px] text-[var(--muted)]">
+            Tap any idea — Genie searches live open menus matching your profile.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {STARTER_IDEA_CARDS.map(({ icon: Icon, title, tag, prompt }) => (
             <button
-              key={prompt}
+              key={title}
               type="button"
               onClick={() => onSend(prompt)}
-              className="rounded-full border border-[var(--border)] bg-white px-3 py-1.5 text-[11px] font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/70 hover:text-[var(--accent-text)]"
+              className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-white p-3.5 text-left transition hover:border-[var(--accent)]/60 hover:bg-[#fffaf5] hover:shadow-sm"
             >
-              {prompt}
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] transition group-hover:bg-[var(--accent)] group-hover:text-white">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                  {tag}
+                </span>
+              </div>
+              <p className="mt-2.5 text-xs font-semibold leading-snug text-[var(--ink)]">
+                &ldquo;{title}&rdquo;
+              </p>
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Signed-out honest prompt (never shows invented personalized data) */}
+      {/* Section 2: Explore your cravings (8 clickable chips) */}
+      <section aria-labelledby="genie-cravings-heading" className="space-y-2.5 text-left">
+        <h3 id="genie-cravings-heading" className="px-0.5 text-sm font-bold text-[var(--ink)]">
+          Explore your cravings
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          {CRAVING_CHIPS.map(({ label, icon: Icon, prompt }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => onSend(prompt)}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/70 hover:text-[var(--accent-text)]"
+            >
+              <Icon className="h-3.5 w-3.5 text-[var(--accent)]" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Real-data personalized rails (ONLY shown when authenticated with real backend results) */}
       {!user ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white p-5 text-center">
+        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white/90 p-5 text-center">
           <p className="text-sm font-bold text-[var(--ink)]">
-            Sign in for personalized concierge picks
+            Sign in for live personalized recommendations
           </p>
           <p className="mt-1 text-xs text-[var(--muted)]">
-            Once authenticated, Genie displays real sections for Match my taste, Your usuals,
-            Something similar, Trending near you, Quick meals, and Budget finds.
+            Genie keeps all dietary &amp; allergen rules enforced on the server and shows your real
+            previous orders, cart, and budget picks once signed in.
           </p>
           <div className="mt-3.5 flex justify-center gap-2">
             <Link
@@ -306,7 +471,7 @@ export function GenieWelcomeHub({
                 {[1, 2, 3].map((c) => (
                   <div
                     key={c}
-                    className="h-52 w-[210px] shrink-0 animate-pulse rounded-2xl border border-[var(--border)] bg-white/80"
+                    className="h-52 w-[212px] shrink-0 animate-pulse rounded-2xl border border-[var(--border)] bg-white/80"
                   />
                 ))}
               </div>
@@ -314,8 +479,7 @@ export function GenieWelcomeHub({
           ))}
         </div>
       ) : (
-        <div className="space-y-6 pb-2">
-          {/* 1. Match my taste */}
+        <div className="space-y-6">
           <ConciergeDishRail
             id="hub-match-taste"
             icon={Sparkles}
@@ -327,7 +491,6 @@ export function GenieWelcomeHub({
             addingDishId={addingDishId}
           />
 
-          {/* 2. Your usuals (ONLY shown when actual previous orders exist) */}
           {usuals.length > 0 && (
             <section aria-labelledby="hub-usuals" className="space-y-2.5 text-left">
               <div className="flex items-center gap-2 px-0.5">
@@ -384,7 +547,6 @@ export function GenieWelcomeHub({
             </section>
           )}
 
-          {/* 3. Something similar */}
           <ConciergeDishRail
             id="hub-similar"
             icon={Shuffle}
@@ -396,11 +558,10 @@ export function GenieWelcomeHub({
             addingDishId={addingDishId}
           />
 
-          {/* 4. Trending near you (honest rating-based disclosure) */}
           <ConciergeDishRail
             id="hub-trending"
             icon={Flame}
-            title="Trending near you"
+            title="Popular picks near you"
             subtitle="Highest-rated open dishes right now (no simulated order trends)"
             items={trending}
             onAddDish={onAddDish}
@@ -408,7 +569,6 @@ export function GenieWelcomeHub({
             addingDishId={addingDishId}
           />
 
-          {/* 5. Quick meals */}
           <ConciergeDishRail
             id="hub-quick"
             icon={Clock}
@@ -420,7 +580,6 @@ export function GenieWelcomeHub({
             addingDishId={addingDishId}
           />
 
-          {/* 6. Budget finds */}
           <ConciergeDishRail
             id="hub-budget"
             icon={Wallet}

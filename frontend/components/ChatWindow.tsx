@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { AlertCircle, ArrowLeft, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
+import { AlertCircle, ArrowLeft, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { useVoiceAssistant } from "@/hooks/useVoiceAssistant";
+import { getContextualQuickActions } from "@/lib/contextual-actions";
 import type {
   ChatMessageItem,
   Dish,
@@ -46,6 +48,9 @@ interface ChatWindowProps {
     preview: OrderPreviewResponse;
   }) => Promise<void> | void;
   onCancelPreview?: () => void;
+  onAdvanceOrder?: (orderId: string) => Promise<void> | void;
+  onRefreshOrder?: (orderId: string) => Promise<void> | void;
+  updatingOrderId?: string | null;
   addingDishId?: string | null;
   confirmSubmitting?: boolean;
   confirmError?: string | null;
@@ -73,6 +78,9 @@ export function ChatWindow({
   onAskFollowUp,
   onConfirmPreview,
   onCancelPreview,
+  onAdvanceOrder,
+  onRefreshOrder,
+  updatingOrderId = null,
   addingDishId = null,
   confirmSubmitting = false,
   confirmError = null,
@@ -86,8 +94,36 @@ export function ChatWindow({
   conversationState = null,
 }: ChatWindowProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const lastSpokenIdRef = useRef<string | null>(null);
   const comparedDishIds = new Set(comparedItems.map((i) => i.dish.id));
   const firstName = greetingName?.trim().split(/\s+/)[0] || null;
+  const voice = useVoiceAssistant();
+
+  const lastAssistantMessage = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === "assistant") return messages[i];
+    }
+    return undefined;
+  }, [messages]);
+
+  const contextualActions = useMemo(
+    () =>
+      getContextualQuickActions({
+        lastAssistantMessage,
+        conversationState,
+        cartItemCount: cartCount,
+      }),
+    [lastAssistantMessage, conversationState, cartCount],
+  );
+
+  // Auto-read completed Genie replies ONLY when user explicitly opted into autoSpeak.
+  useEffect(() => {
+    if (!voice.autoSpeak || !voice.synthesisSupported || isLoading || streamingMessageId) return;
+    if (!lastAssistantMessage || lastAssistantMessage.error) return;
+    if (lastSpokenIdRef.current === lastAssistantMessage.id) return;
+    lastSpokenIdRef.current = lastAssistantMessage.id;
+    voice.speakMessage(lastAssistantMessage.id, lastAssistantMessage.content);
+  }, [voice, lastAssistantMessage, isLoading, streamingMessageId]);
 
   useEffect(() => {
     if (messages.length === 0 && !isLoading) {
@@ -128,6 +164,22 @@ export function ChatWindow({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
+          {voice.synthesisSupported && (
+            <button
+              type="button"
+              aria-pressed={voice.autoSpeak}
+              aria-label={voice.autoSpeak ? "Disable automatic read-aloud" : "Enable automatic read-aloud"}
+              title={voice.autoSpeak ? "Auto read-aloud ON" : "Auto read-aloud OFF"}
+              onClick={() => voice.setAutoSpeak(!voice.autoSpeak)}
+              className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                voice.autoSpeak
+                  ? "border-purple-300 bg-purple-50 text-purple-700"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+              }`}
+            >
+              {voice.autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            </button>
+          )}
           {onReplayIntro && (
             <button
               type="button"
@@ -178,9 +230,19 @@ export function ChatWindow({
               onAskFollowUp={onAskFollowUp}
               onConfirmPreview={onConfirmPreview}
               onCancelPreview={onCancelPreview}
+              onAdvanceOrder={onAdvanceOrder}
+              onRefreshOrder={onRefreshOrder}
+              updatingOrderId={updatingOrderId}
+              userProfile={user?.profile ?? null}
               addingDishId={addingDishId}
               confirmSubmitting={confirmSubmitting}
               confirmError={confirmError}
+              synthesisSupported={voice.synthesisSupported}
+              isSpeaking={voice.speakingMessageId === msg.id}
+              isSpeechPaused={voice.isPaused}
+              onSpeak={() => voice.speakMessage(msg.id, msg.content)}
+              onTogglePauseSpeech={voice.togglePauseSpeech}
+              onStopSpeech={voice.stopSpeaking}
             />
           ))
         )}
@@ -194,10 +256,13 @@ export function ChatWindow({
               height={32}
               className="h-8 w-8 shrink-0 rounded-full"
             />
-            <div className="inline-flex items-center gap-1 rounded-2xl border border-[var(--border)] bg-white px-4 py-3">
-              <span className="typing-dot h-2 w-2 rounded-full bg-[var(--accent)]" />
-              <span className="typing-dot h-2 w-2 rounded-full bg-[var(--accent)]" />
-              <span className="typing-dot h-2 w-2 rounded-full bg-[var(--accent)]" />
+            <div className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-white px-4 py-3 text-xs text-[var(--muted)]">
+              <span className="inline-flex items-center gap-1">
+                <span className="typing-dot h-2 w-2 rounded-full bg-[var(--accent)]" />
+                <span className="typing-dot h-2 w-2 rounded-full bg-[var(--accent)]" />
+                <span className="typing-dot h-2 w-2 rounded-full bg-[var(--accent)]" />
+              </span>
+              <span>Checking live MCP tools…</span>
             </div>
           </div>
         )}
@@ -226,17 +291,41 @@ export function ChatWindow({
           />
         )}
         {messages.length > 0 && !isLoading && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {["Show me another option", "Make it less spicy"].map((quickPrompt) => (
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {contextualActions.map((action) => (
               <button
-                key={quickPrompt}
+                key={action.label}
                 type="button"
-                onClick={() => onSend(quickPrompt)}
-                className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/55 hover:text-[var(--accent)]"
+                onClick={() => onSend(action.prompt)}
+                className="shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/65 hover:text-[var(--accent-text)]"
               >
-                {quickPrompt}
+                {action.label}
               </button>
             ))}
+            {conversationState?.phase === "discovery" && (
+              <>
+                <span className="mx-0.5 h-4 w-px shrink-0 bg-[var(--border)]" aria-hidden="true" />
+                {(
+                  [
+                    { label: "₹200", prompt: "Keep my options under ₹200 from open restaurants near me." },
+                    { label: "₹300", prompt: "Keep my options under ₹300 from open restaurants near me." },
+                    { label: "₹500", prompt: "Keep my options under ₹500 from open restaurants near me." },
+                    { label: "Mild", prompt: "Show mild options only (spice level 0 to 2) matching my profile." },
+                    { label: "Medium", prompt: "Show medium-spice options (spice level 2 to 3) matching my profile." },
+                    { label: "Fiery", prompt: "Show spicy options (spice level 4 to 5) matching my profile." },
+                  ] as const
+                ).map((dial) => (
+                  <button
+                    key={dial.label}
+                    type="button"
+                    onClick={() => onSend(dial.prompt)}
+                    className="shrink-0 whitespace-nowrap rounded-full border border-orange-200/80 bg-[#fff8f1] px-2.5 py-1 text-[10px] font-bold text-[var(--accent-text)] transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                  >
+                    {dial.label}
+                  </button>
+                ))}
+              </>
+            )}
           </div>
         )}
         <ChatInput
@@ -244,6 +333,7 @@ export function ChatWindow({
           onSend={onSend}
           onOpenCart={onOpenCart}
           cartCount={cartCount}
+          voice={voice}
         />
         <p className="text-center text-[10px] text-[var(--muted)]">
           Empty allergen lists indicate no listed dataset allergens — not certified freedom from

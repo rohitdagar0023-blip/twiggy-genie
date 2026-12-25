@@ -43,13 +43,13 @@
                   ┌────────▼────────┐
                   │ Supabase        │
                   │ PostgreSQL      │
-                  │ (13 tables)     │
+                  │ (16 tables)     │
                   └─────────────────┘
 ```
 
 ---
 
-## 2. Database Schema (13 Tables · Alembic `0001`–`0004`)
+## 2. Database Schema (16 Tables · Alembic `0001`–`0006`)
 
 | Table | Purpose | Key Constraints |
 | --- | --- | --- |
@@ -66,12 +66,17 @@
 | `order_items` | Immutable snapshots | `dish_name_snapshot`, `unit_price_snapshot`, `quantity`, `line_total` |
 | `order_events` | Lifecycle timeline | Append-only audit events (`metadata` JSONB) |
 | `access_tokens` | Hashed bearer tokens | Unique SHA-256 `jti_hash`; `token_type` (`user`/`eval`); `expires_at`; `revoked_at` |
+| `conversations` | Per-user Genie threads | FK `user_id`; server-persisted multi-user isolated conversation threads |
+| `conversation_messages` | Genie message history | FK `conversation_id`; stores messages, tool traces, recommendations, previews & live order snapshots |
+| `product_events` | Discovery analytics | Append-only feature usage events (`event_name`, `source`, `properties` JSONB) |
 
 ### Migrations
-- `0001_initial_schema.py` — creates all 13 tables, foreign keys, CHECK constraints, and search indexes (including GIN on `user_profiles.allergens`).
+- `0001_initial_schema.py` — creates core 13 tables, foreign keys, CHECK constraints, and search indexes (including GIN on `user_profiles.allergens`).
 - `0002_update_order_lifecycle_statuses.py` — enforces uppercase lifecycle states (`PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, `DELIVERED`, `CANCELLED`).
 - `0003_security_confirmation_uniqueness.py` — adds `carts.version` (`CHECK >= 1`) and `UNIQUE(orders.confirmation_id)`.
 - `0004_enable_rls_public_tables.py` — enables PostgreSQL Row Level Security (RLS) on all public application tables and `alembic_version`.
+- `0005_add_conversations_tables.py` — adds `conversations` and `conversation_messages` tables for Supabase-backed persistent multi-turn chat.
+- `0006_add_product_events.py` — adds `product_events` for honest discovery/funnel analytics.
 
 ---
 
@@ -91,6 +96,8 @@
 3. **MCP Transport Security:**
    - Official MCP SDK v2 (`mcp==2.4.1`), Streamable HTTP mounted at exact `/mcp` (`streamable_http_path="/"` + exact-path normalization preventing `307`).
    - `TransportSecuritySettings` keeps DNS rebinding protection **always enabled** (`enable_dns_rebinding_protection=True`, `validate_host=True`, `validate_origin=True`), auto-allowing `RENDER_EXTERNAL_HOSTNAME`.
-4. **Orchestrator-Level Confirmation Gate (`frontend/lib/genie-prompt.ts` & `agent.ts`):**
+4. **Orchestrator-Level Confirmation Gate & Concierge UX (`frontend/lib/genie-prompt.ts`, `agent.ts`, `/chat`):**
    - Blocks remote `place_order` invocation unless the latest user message is an explicit affirmative (and two confirmations above ₹2,000).
-   - Multi-user conversation persistence is keyed by `SHA-256(authenticated userId)`.
+   - `OrderPreviewResponse` exposes both `confirmation_token` and computed alias `confirmation_id`.
+   - Multi-user conversation persistence is backed by Supabase PostgreSQL (`conversations` + `conversation_messages`) scoped to authenticated `user_id`.
+   - Live in-chat `OrderTracker` card (**G3**), Safety Shield strip (with prompt-injection ignored badge), browser Web Speech API voice in/out (zero extra API key), Hinglish mirroring, and IST meal-mood greeting.

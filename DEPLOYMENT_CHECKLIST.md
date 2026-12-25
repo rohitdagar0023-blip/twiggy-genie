@@ -1,7 +1,7 @@
 # Twiggy Genie — Production Deployment Checklist
 
 > **Deployment Status:** **NOT DEPLOYED** (awaiting secret rotation, git commit/push of latest UI/backend updates, and platform environment setup).
-> **Critical Automated Tests:** **PASS** (`pytest`: `65 passed, 2 skipped, 0 failed`; frontend: `17/17 passed`, `lint`/`typecheck`/`build` exit `0`).
+> **Critical Automated Tests:** **PASS** (`pytest`: `65 passed, 2 skipped, 0 failed`; frontend: `18/18 passed`, `lint`/`typecheck`/`build` exit `0`).
 
 ---
 
@@ -11,7 +11,7 @@
 | --- | :---: | --- |
 | `npm run lint` (`tsc --noEmit`) | **PASS** | Exit `0` |
 | `npm run typecheck` (`tsc --noEmit`) | **PASS** | Exit `0` |
-| `npm test` (`node --experimental-strip-types --test`) | **PASS** | `17 / 17` passed, `0` failed (`186.4 ms`) |
+| `npm test` (`node --experimental-strip-types --test`) | **PASS** | `18 / 18` passed, `0` failed |
 | `npm run build` (`next build`) | **PASS** | Exit `0`, all `16` routes compiled cleanly (incl. `/icon.svg`) |
 | `node --experimental-strip-types scripts/full_image_ui_audit.mjs` | **PASS** | `0` broken refs, `0` external URLs, `0` missing `alt`, `3,000/3,000` dishes + `120/120` restaurants resolved |
 | `pytest -v` (live Supabase PostgreSQL) | **PASS** | **`65 passed, 2 skipped, 0 failed`** (`2m 06s`) |
@@ -51,7 +51,8 @@
   - `DB_USE_NULL_POOL=true`
   - `JWT_SECRET_KEY=<64-char random secret>`
   - `EVAL_TOKEN_SECRET=<64-char random secret>`
-  - `CORS_ORIGINS=https://<your-vercel-app>.vercel.app`
+  - `CORS_ORIGINS=https://<your-vercel-app>.vercel.app,http://localhost:3000,http://127.0.0.1:3000` *(include both localhost & 127.0.0.1 for local dev; use strictly your Vercel URL in prod)*
+  - `RENDER_EXTERNAL_HOSTNAME=<your-render-service>.onrender.com` *(auto-injected by Render and auto-added to allowed MCP hosts)*
   - `MCP_ALLOWED_HOSTS=<your-render-service>.onrender.com`
   - `MCP_ALLOWED_ORIGINS=https://<your-vercel-app>.vercel.app`
 - [ ] Run migrations **once** against production DB: `alembic upgrade head` (verifies `0006_add_product_events (head)`)
@@ -68,7 +69,7 @@
 - [ ] Root directory: `frontend`
 - [ ] Framework preset: **Next.js**
 - [ ] Environment variables (server-side only for keys!):
-  - `NEXT_PUBLIC_API_BASE_URL=https://<your-render-service>.onrender.com`
+  - `NEXT_PUBLIC_API_URL=https://<your-render-service>.onrender.com` *(exact name read by `frontend/lib/config.ts` and `frontend/lib/mcp-client.ts`)*
   - `TWIGGY_BACKEND_URL=https://<your-render-service>.onrender.com`
   - `TWIGGY_MCP_URL=https://<your-render-service>.onrender.com/mcp`
   - `GEMINI_API_KEY=<rotated Gemini key>` *(never prefixed with `NEXT_PUBLIC_`)*

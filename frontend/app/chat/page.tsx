@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   MessageSquarePlus,
   PanelLeft,
@@ -17,20 +17,24 @@ import { GenieChatTransition } from "@/components/GenieChatTransition";
 import { useGenieLaunch } from "@/components/GenieLaunchContext";
 import { trackProductEvent } from "@/lib/analytics";
 import {
+  advanceOrderStatus,
   fetchCartSuggestions,
+  fetchOrderById,
   placeOrderRequest,
   previewOrderRequest,
 } from "@/lib/api";
-import type {
-  ChatMessageItem,
-  ChatThread,
-  Dish,
-  DishRecommendation,
-  GenieConversationState,
-  OrderPreviewResponse,
-  RecommendedDishItem,
-  RestaurantSummary,
-  ToolTraceEntry,
+import {
+  CUISINES,
+  type ChatMessageItem,
+  type ChatThread,
+  type Dish,
+  type DishRecommendation,
+  type GenieConversationState,
+  type OrderPreviewResponse,
+  type OrderResponse,
+  type RecommendedDishItem,
+  type RestaurantSummary,
+  type ToolTraceEntry,
 } from "@/lib/types";
 import type { ComparableDishItem } from "@/components/CompareTray";
 
@@ -41,6 +45,7 @@ type NdjsonEvent =
   | { type: "tool_error"; trace: ToolTraceEntry }
   | { type: "text_delta"; text: string }
   | { type: "preview"; preview: OrderPreviewResponse }
+  | { type: "order"; order: OrderResponse }
   | { type: "restaurants"; restaurants: RestaurantSummary[] }
   | { type: "dishes"; dishes: Dish[] }
   | { type: "recommendations"; recommendations: DishRecommendation[] }
@@ -49,7 +54,6 @@ type NdjsonEvent =
   | { type: "done"; message: ChatMessageItem };
 
 function GenieChatWorkspace() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q")?.trim() ?? "";
   const autoSentRef = useRef<string>("");
@@ -87,6 +91,7 @@ function GenieChatWorkspace() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [confirmSubmitting, setConfirmSubmitting] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
 
   const loadThreads = useCallback(async () => {
     if (!user) {
@@ -338,6 +343,13 @@ function GenieChatWorkspace() {
                   m.id === assistantId ? { ...m, preview: event.preview } : m,
                 ),
               );
+            } else if (event.type === "order") {
+              setPreview(null);
+              updateThreadMessages(threadId, (msgs) =>
+                msgs.map((m) =>
+                  m.id === assistantId ? { ...m, order: event.order } : m,
+                ),
+              );
             } else if (event.type === "error") {
               updateThreadMessages(threadId, (msgs) =>
                 msgs.map((m) =>
@@ -482,11 +494,78 @@ function GenieChatWorkspace() {
       });
       setPreview(null);
       await refreshCart();
-      router.push(`/orders/${order.id}`);
+      const threadId = await ensureThread(`Order ${order.restaurant_name}`);
+      const orderMsg: ChatMessageItem = {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: `Order placed at ${order.restaurant_name}! Track live progress right here below.`,
+        timestamp: new Date().toISOString(),
+        toolTraces: [
+          {
+            id: crypto.randomUUID(),
+            name: "place_order",
+            status: "done",
+            outputSummary: `Order #${order.id.slice(0, 8)} · ${order.status}`,
+          },
+        ],
+        order,
+      };
+      updateThreadMessages(threadId, (msgs) => [...msgs, orderMsg]);
+      setConversationState((prev) =>
+        prev
+          ? {
+              ...prev,
+              phase: "post_order",
+              cartItemCount: 0,
+              cartSubtotal: 0,
+              awaitingConfirmation: false,
+              previewTotal: null,
+            }
+          : prev,
+      );
     } catch (err) {
       setConfirmError(err instanceof Error ? err.message : "Order placement failed.");
     } finally {
       setConfirmSubmitting(false);
+    }
+  };
+
+  const replaceOrderInThreads = useCallback((updated: OrderResponse) => {
+    setThreads((prev) =>
+      prev.map((t) => ({
+        ...t,
+        messages: t.messages.map((m) =>
+          m.order?.id === updated.id ? { ...m, order: updated } : m,
+        ),
+      })),
+    );
+  }, []);
+
+  const handleAdvanceOrder = async (orderId: string) => {
+    if (!token) return;
+    setUpdatingOrderId(orderId);
+    setChatError(null);
+    try {
+      const updated = await advanceOrderStatus(token, orderId);
+      replaceOrderInThreads(updated);
+    } catch (err) {
+      setChatError(err instanceof Error ? err.message : "Could not advance order status.");
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
+  const handleRefreshOrder = async (orderId: string) => {
+    if (!token) return;
+    setUpdatingOrderId(orderId);
+    setChatError(null);
+    try {
+      const updated = await fetchOrderById(token, orderId, true);
+      replaceOrderInThreads(updated);
+    } catch (err) {
+      setChatError(err instanceof Error ? err.message : "Could not refresh order status.");
+    } finally {
+      setUpdatingOrderId(null);
     }
   };
 
@@ -562,25 +641,43 @@ function GenieChatWorkspace() {
         )}
       </div>
 
-      <div className="space-y-1 border-t border-[var(--border)] p-3 text-xs">
-        <Link
-          href="/"
-          className="block rounded-xl px-3 py-2 font-medium text-[var(--muted)] transition hover:bg-[#f5efe8] hover:text-[var(--ink)]"
-        >
-          Home discovery →
-        </Link>
-        <Link
-          href="/restaurants"
-          className="block rounded-xl px-3 py-2 font-medium text-[var(--muted)] transition hover:bg-[#f5efe8] hover:text-[var(--ink)]"
-        >
-          Discover restaurants →
-        </Link>
-        <Link
-          href="/orders"
-          className="block rounded-xl px-3 py-2 font-medium text-[var(--muted)] transition hover:bg-[#f5efe8] hover:text-[var(--ink)]"
-        >
-          Order history →
-        </Link>
+      <div className="space-y-2 border-t border-[var(--border)] p-3 text-xs">
+        <div>
+          <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
+            Explore Categories
+          </p>
+          <div className="flex flex-wrap gap-1 px-1">
+            {CUISINES.slice(0, 6).map((cuisine) => (
+              <Link
+                key={cuisine}
+                href={`/restaurants?cuisine=${encodeURIComponent(cuisine)}`}
+                className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+              >
+                {cuisine}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="space-y-0.5 border-t border-[var(--border)] pt-2">
+          <Link
+            href="/onboarding"
+            className="block rounded-xl px-2.5 py-1.5 font-medium text-[var(--muted)] transition hover:bg-[#f5efe8] hover:text-[var(--ink)]"
+          >
+            Saved preferences →
+          </Link>
+          <Link
+            href="/restaurants"
+            className="block rounded-xl px-2.5 py-1.5 font-medium text-[var(--muted)] transition hover:bg-[#f5efe8] hover:text-[var(--ink)]"
+          >
+            Discover restaurants →
+          </Link>
+          <Link
+            href="/orders"
+            className="block rounded-xl px-2.5 py-1.5 font-medium text-[var(--muted)] transition hover:bg-[#f5efe8] hover:text-[var(--ink)]"
+          >
+            Order history →
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -628,6 +725,9 @@ function GenieChatWorkspace() {
             onAskFollowUp={handleAskFollowUp}
             onConfirmPreview={handleConfirmPreview}
             onCancelPreview={() => setPreview(null)}
+            onAdvanceOrder={handleAdvanceOrder}
+            onRefreshOrder={handleRefreshOrder}
+            updatingOrderId={updatingOrderId}
             addingDishId={addingDishId}
             confirmSubmitting={confirmSubmitting}
             confirmError={confirmError}

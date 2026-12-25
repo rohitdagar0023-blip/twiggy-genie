@@ -1,8 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, SendHorizontal, ShoppingBag, SlidersHorizontal, Sparkles } from "lucide-react";
+import {
+  AlertCircle,
+  Mic,
+  Plus,
+  SendHorizontal,
+  ShoppingBag,
+  SlidersHorizontal,
+  Sparkles,
+  Square,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+
+interface VoiceInputController {
+  recognitionSupported: boolean;
+  isListening: boolean;
+  voiceError: string | null;
+  clearVoiceError: () => void;
+  startListening: (opts: {
+    baseText: string;
+    onTranscript: (text: string) => void;
+  }) => void;
+  stopListening: () => void;
+  cancelListening: (restoreText: string, onTranscript: (text: string) => void) => void;
+}
 
 interface ChatInputProps {
   disabled?: boolean;
@@ -10,6 +33,7 @@ interface ChatInputProps {
   onOpenCart?: () => void;
   cartCount?: number;
   placeholder?: string;
+  voice?: VoiceInputController;
 }
 
 const QUICK_ACTIONS = [
@@ -19,15 +43,19 @@ const QUICK_ACTIONS = [
   { label: "Show me another option", prompt: "Show me another option" },
 ];
 
+const WAVE_BARS = [0, 0.14, 0.28, 0.08, 0.22, 0.36, 0.12];
+
 export function ChatInput({
   disabled = false,
   onSend,
   onOpenCart,
   cartCount = 0,
-  placeholder = "Ask Genie...",
+  placeholder = "Ask Genie anything about food...",
+  voice,
 }: ChatInputProps) {
   const [value, setValue] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const preListenTextRef = useRef("");
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -40,6 +68,7 @@ export function ChatInput({
   }, [menuOpen]);
 
   const submit = () => {
+    if (voice?.isListening) voice.stopListening();
     const trimmed = value.trim();
     if (!trimmed || disabled) return;
     onSend(trimmed);
@@ -58,8 +87,43 @@ export function ChatInput({
     }
   };
 
+  const handleMicClick = () => {
+    if (!voice) return;
+    if (voice.isListening) {
+      voice.stopListening();
+      return;
+    }
+    preListenTextRef.current = value;
+    voice.startListening({
+      baseText: value,
+      onTranscript: (text) => setValue(text),
+    });
+  };
+
+  const isListening = Boolean(voice?.isListening);
+
   return (
-    <div ref={menuRef} className="relative">
+    <div ref={menuRef} className="relative space-y-1.5">
+      {voice?.voiceError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-900"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+            {voice.voiceError}
+          </span>
+          <button
+            type="button"
+            aria-label="Dismiss voice notice"
+            onClick={voice.clearVoiceError}
+            className="rounded p-0.5 text-amber-800 hover:bg-amber-100"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
+
       {menuOpen && (
         <div
           role="menu"
@@ -97,9 +161,53 @@ export function ChatInput({
         </div>
       )}
 
+      {/* Listening state status bar with animated waveform */}
+      {isListening && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-purple-200 bg-gradient-to-r from-[#fff1ec] via-[#fff8f3] to-[#f5edff] px-3 py-1.5 text-[11px]">
+          <div className="flex items-center gap-2">
+            <span className="flex h-5 items-center gap-[3px]" aria-hidden="true">
+              {WAVE_BARS.map((delay, i) => (
+                <span
+                  key={i}
+                  className="voice-wave-bar inline-block w-[3px] rounded-full bg-gradient-to-t from-[#ea580c] to-[#a855f7]"
+                  style={{ height: i % 2 === 0 ? "16px" : "10px", animationDelay: `${delay}s` }}
+                />
+              ))}
+            </span>
+            <span className="font-semibold text-[var(--ink)]">
+              Listening… edit transcript anytime
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                voice?.cancelListening(preListenTextRef.current, (t) => setValue(t))
+              }
+              className="rounded-lg border border-[var(--border)] bg-white px-2 py-0.5 font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => voice?.stopListening()}
+              className="inline-flex items-center gap-1 rounded-lg bg-[var(--ink)] px-2 py-0.5 font-semibold text-white hover:bg-stone-800"
+            >
+              <Square className="h-2.5 w-2.5 fill-current" />
+              Stop
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Signature composer: [ + ] [ Ask Genie anything about food... ] [ mic ] [ Send ] */}
       <form
         onSubmit={handleSubmit}
-        className="flex items-end gap-1.5 rounded-2xl border border-[var(--border)] bg-white p-1.5 shadow-sm focus-within:border-[var(--accent)]"
+        className={`flex items-end gap-1.5 rounded-2xl border bg-white p-1.5 shadow-sm transition ${
+          isListening
+            ? "border-purple-300 ring-2 ring-purple-200/70"
+            : "border-[var(--border)] focus-within:border-[var(--accent)]"
+        }`}
       >
         <button
           type="button"
@@ -121,9 +229,42 @@ export function ChatInput({
           disabled={disabled}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={isListening ? "Speak now..." : placeholder}
+          aria-label="Ask Genie anything about food"
           className="max-h-32 min-h-[44px] flex-1 resize-none overflow-y-auto bg-transparent px-2 py-2.5 text-base leading-6 text-[var(--ink)] outline-none placeholder:truncate placeholder:text-[var(--muted)] disabled:opacity-50 sm:text-sm sm:leading-5"
         />
+
+        {voice && (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={handleMicClick}
+            aria-pressed={isListening}
+            aria-label={
+              !voice.recognitionSupported
+                ? "Voice input unavailable in this browser"
+                : isListening
+                  ? "Stop voice recording"
+                  : "Start voice input"
+            }
+            title={
+              !voice.recognitionSupported
+                ? "Voice input not supported in this browser — type instead"
+                : isListening
+                  ? "Stop recording"
+                  : "Speak to Genie"
+            }
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${
+              isListening
+                ? "border-purple-400 bg-gradient-to-br from-[#fb7185] to-[#a855f7] text-white shadow-sm"
+                : voice.recognitionSupported
+                  ? "border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-stone-400"
+            }`}
+          >
+            {isListening ? <Square className="h-3.5 w-3.5 fill-current" /> : <Mic className="h-4 w-4" />}
+          </button>
+        )}
 
         {onOpenCart && (
           <button

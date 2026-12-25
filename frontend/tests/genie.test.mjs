@@ -11,6 +11,7 @@ import {
   isLessSpicyRequest,
   selectDiverseRecommendations,
 } from "../lib/genie-prompt.ts";
+import { getContextualQuickActions } from "../lib/contextual-actions.ts";
 import { trackProductEvent } from "../lib/analytics.ts";
 import {
   createUserConversation,
@@ -709,4 +710,109 @@ test("trackProductEvent is non-blocking, skips anonymous calls, and swallows fai
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test("getContextualQuickActions adapts chips to the actual latest Genie turn", () => {
+  // No assistant turn yet -> empty
+  assert.deepEqual(
+    getContextualQuickActions({ cartItemCount: 0 }),
+    [],
+  );
+
+  // Error turn -> retry
+  const errChips = getContextualQuickActions({
+    lastAssistantMessage: {
+      id: "e1",
+      role: "assistant",
+      content: "Failed",
+      timestamp: new Date().toISOString(),
+      error: "network error",
+    },
+    cartItemCount: 0,
+  });
+  assert.ok(errChips.some((c) => /Try again/i.test(c.label)));
+
+  // Dish recommendations -> cheaper / less spicy / alternatives / compare
+  const dishChips = getContextualQuickActions({
+    lastAssistantMessage: {
+      id: "d1",
+      role: "assistant",
+      content: "Here are picks",
+      timestamp: new Date().toISOString(),
+      dishes: [
+        {
+          id: "D1",
+          restaurant_id: "R1",
+          restaurant_name: "Udupi",
+          city: "Bengaluru",
+          cuisine: "South Indian",
+          restaurant_is_currently_open: true,
+          name: "Masala Dosa",
+          veg_type: "veg",
+          jain_friendly: false,
+          spice_level: 3,
+          allergens: [],
+          allergen_notice: null,
+          price: 150,
+          prep_minutes: 15,
+          rating: 4.5,
+          distance_km: 1,
+          eta_minutes: 20,
+        },
+      ],
+    },
+    cartItemCount: 0,
+  });
+  assert.ok(dishChips.some((c) => /cheaper/i.test(c.label)));
+  assert.ok(dishChips.some((c) => /Less spicy/i.test(c.label)));
+
+  // After adding to cart -> add another / make it two / review my cart
+  const cartChips = getContextualQuickActions({
+    lastAssistantMessage: {
+      id: "c1",
+      role: "assistant",
+      content: "Added",
+      timestamp: new Date().toISOString(),
+      toolTraces: [{ id: "t1", name: "add_to_cart", status: "done" }],
+    },
+    cartItemCount: 1,
+  });
+  assert.ok(cartChips.some((c) => /Make it two/i.test(c.label)));
+  assert.ok(cartChips.some((c) => /Review my cart/i.test(c.label)));
+
+  // Order preview active -> explain charges / make cheaper / another restaurant
+  const previewChips = getContextualQuickActions({
+    lastAssistantMessage: {
+      id: "p1",
+      role: "assistant",
+      content: "Preview",
+      timestamp: new Date().toISOString(),
+      preview: {
+        restaurant_id: "R1",
+        restaurant_name: "Udupi",
+        delivery_address: "MG Road",
+        address_id: null,
+        cart_version: 1,
+        items: [],
+        subtotal_amount: 150,
+        delivery_fee: 40,
+        packaging_fee: 20,
+        tax_amount: 10,
+        total_amount: 220,
+        distance_km: 1,
+        eta_minutes: 20,
+        profile_budget: 500,
+        within_budget: true,
+        requires_budget_approval: false,
+        requires_second_confirm: false,
+        confirmations_required: 1,
+        confirmation_token: "tok",
+        confirmation_expires_at: new Date().toISOString(),
+        warnings: [],
+        allergen_notice: null,
+      },
+    },
+    cartItemCount: 1,
+  });
+  assert.ok(previewChips.some((c) => /Explain all charges/i.test(c.label)));
 });

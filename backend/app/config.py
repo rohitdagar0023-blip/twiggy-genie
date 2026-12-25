@@ -100,7 +100,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
 
     # CORS & MCP transport security (DNS rebinding protection is always enabled)
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     mcp_allowed_hosts: str = "localhost:*,127.0.0.1:*,[::1]:*"
     mcp_allowed_origins: str = (
         "http://localhost:3000,http://127.0.0.1:3000,http://localhost:6274,http://127.0.0.1:6274"

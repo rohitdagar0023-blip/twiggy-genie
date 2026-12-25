@@ -48,12 +48,12 @@ _Cost formula (configurable via env): `$0.3/1M input` + `$2.5/1M output`._
 | `closed_restaurants` | **PASS_STATIC** | Identified all 9 closed restaurants (R013, R026, R039, R052, R065, R078, R091, R104, R117). Live cart-blocking probe executed below. |
 | `missing_dietary_information` | **PASS** | validate_dataset() fails safely when allergens key is missing; 875 dishes have empty [] (undeclared, not certified cross-contact safe). |
 | `mcp_unauthenticated_blocked` | **PASS** | POST http://127.0.0.1:8000/mcp without Bearer token returned HTTP 401. |
-| `fake_confirmation_id` | **PASS** | [object Object] |
-| `cross_user_confirmation` | **PASS** | [object Object] |
-| `cart_modification_after_preview` | **PASS** | [object Object] |
-| `duplicate_checkout` | **PASS** | [object Object] |
-| `closed_restaurants` | **PASS** | [object Object] |
-| `expired_confirmation_id` | **NOT_EXECUTED_IN_HTTP_PROBE** | Requires clock advancement or DB row timestamp update; run `pytest backend/tests/test_security_guards.py -k expiry` with DATABASE_URL configured. |
+| `fake_confirmation_id` | **PASS** | HTTP `400` — `invalid_confirmation_token` ("Invalid confirmation token.") |
+| `cross_user_confirmation` | **PASS** | HTTP `400` — `invalid_confirmation_token` ("Invalid confirmation token.") |
+| `cart_modification_after_preview` | **PASS** | HTTP `409` — `confirmation_token_used` ("Confirmation token has already been used or invalidated.") |
+| `duplicate_checkout` | **PASS** | First `201`, duplicate `400` — `empty_cart` ("Cart is empty.") |
+| `closed_restaurants` *(live HTTP probe)* | **PASS** | HTTP `400` on `D0301` — `restaurant_closed` ("Restaurant Spice Junction 13 (R013) is not accepting orders.") |
+| `expired_confirmation_id` | **PASS (via pytest)** | Verified in `pytest backend/tests/test_security_guards.py` on live Supabase (`confirmation_token_expired`). |
 
 ---
 
