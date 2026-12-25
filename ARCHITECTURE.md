@@ -101,3 +101,17 @@
    - `OrderPreviewResponse` exposes both `confirmation_token` and computed alias `confirmation_id`.
    - Multi-user conversation persistence is backed by Supabase PostgreSQL (`conversations` + `conversation_messages`) scoped to authenticated `user_id`.
    - Live in-chat `OrderTracker` card (**G3**), Safety Shield strip (with prompt-injection ignored badge), browser Web Speech API voice in/out (zero extra API key), Hinglish mirroring, and IST meal-mood greeting.
+
+---
+
+## 4. Key Design Trade-offs
+
+| Decision | Why We Chose It | Trade-off Accepted |
+| --- | --- | --- |
+| **Deterministic guards in Python/PostgreSQL instead of prompt-only rules** | Prompt injections (`R007`–`R118`) and hallucinations cannot bypass diet, allergen, budget, or confirmation checks. | Slightly more service code and one extra DB round-trip during `preview_order` / `place_order`. |
+| **5-minute single-use hashed `confirmation_id` bound to `cart_version`** | Prevents stale-cart checkouts, replay attacks, cross-user reuse, and duplicate orders (enforced by `UNIQUE(orders.confirmation_id)`). | Requires users to re-preview if they edit the cart or wait > 5 minutes. |
+| **Commerce API + MCP Server in one FastAPI process** | Single Render deployment, shared SQLAlchemy service layer, zero duplicate business logic between REST and `/mcp`. | Scaling `/mcp` independently later would require splitting it into a separate service. |
+| **Exact 8 MCP tools (no `remove_from_cart` / `update_cart_qty` tool)** | Strictly obeys the hackathon MCP contract (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`). | Removing or decrementing an existing line item uses the synchronized Live Cart panel UI rather than an MCP call. |
+| **Browser Web Speech API instead of cloud STT/TTS** | Zero extra API keys, zero audio storage costs, instant local preview, and clean fallback messaging when unsupported. | Works best in Chrome/Edge/Safari on HTTPS/localhost; Firefox lacks `SpeechRecognition`. |
+| **Curated local cuisine fallbacks for unphotographed dishes** | Zero broken images, zero external/LLM-invented URLs, zero false restaurant photos, and honest attribution (`image-credits.json`). | Individual photos for all 46 base dishes remain a future asset upgrade (all 3,000 dishes render clean fallbacks today). |
+| **Supabase PostgreSQL `NullPool` option (`DB_USE_NULL_POOL=true`)** | Plays cleanly with Supabase Transaction Pooler (port `6543`) on serverless/Render restarts without exhausting connections. | Slightly higher per-request connection handshake latency vs. a persistent local pool. |
