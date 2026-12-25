@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { AppHeader } from "@/components/AppNav";
+import { AuthProvider } from "@/components/AuthProvider";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Twiggy Genie — Safe AI Food Ordering",
+  description:
+    "AI food ordering across 6 Indian cities with backend-enforced diet, allergen, budget, and confirmation guards.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body className="min-h-screen antialiased">
+        <AuthProvider>
+          <AppHeader />
+          {children}
+        </AuthProvider>
+      </body>
+    </html>
+  );
+}

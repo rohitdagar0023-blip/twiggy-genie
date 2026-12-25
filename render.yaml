@@ -1,0 +1,30 @@
+# Render Blueprint for Twiggy Genie Backend + Authenticated MCP Server (/mcp)
+services:
+  - type: web
+    name: twiggy-genie-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        sync: false # Set Supabase PostgreSQL Session/Transaction Pooler URL in Render dashboard
+      - key: DB_USE_NULL_POOL
+        value: "true" # Recommended when using Supabase PgBouncer transaction pooler (port 6543)
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: EVAL_TOKEN_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false # e.g. https://twiggy-genie.vercel.app
+      - key: MCP_ALLOWED_ORIGINS
+        sync: false # e.g. https://twiggy-genie.vercel.app
+      - key: GEMINI_API_KEY
+        sync: false # Optional on backend; required server-side on Vercel frontend
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
