@@ -9,7 +9,7 @@ It has three parts:
 
 > **Core rule:** the AI model is never the security boundary. Diet, allergens, budget, prompt-injection defense, restaurant availability, and order confirmation are all enforced in backend code and PostgreSQL.
 
-**Links:** [GitHub repo](https://github.com/rohitdagar0023-blip/twiggy-genie) · [Live site](ADD_VERCEL_URL_AFTER_DEPLOY) · [Architecture](ARCHITECTURE.md) · [Evaluation](docs/EVALUATION.md)
+**Links:** [GitHub repo](https://github.com/rohitdagar0023-blip/twiggy-genie) · [Live site](https://twiggy-genie-chi-ashy.vercel.app) · [Live API docs](https://twiggy-genie-9d5n.vercel.app/docs) · [Architecture](ARCHITECTURE.md) · [Evaluation](docs/EVALUATION.md)
 
 ---
 
@@ -72,7 +72,7 @@ Authenticate every request with `Authorization: Bearer <token>` (never publish a
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "https://<your-render-service>.onrender.com/mcp",
+      "url": "https://twiggy-genie-9d5n.vercel.app/mcp",
       "headers": {
         "Authorization": "Bearer <fresh-bearer-token>"
       }
@@ -216,8 +216,12 @@ From [reports/evaluation.json](reports/evaluation.json) (`2026-12-25T09:53:57Z`,
 
 ## Test Access
 
-- **Automated evaluator / MCP:** generate a fresh isolated account via `POST /api/eval/token` (above).
-- **Web app demo:** sign up with any email in the incognito live app (or add a dedicated non-personal demo account here after deployment). Never publish personal passwords, admin keys, or live bearer tokens.
+- **Automated evaluator / MCP:** generate a fresh isolated account via `POST https://twiggy-genie-9d5n.vercel.app/api/eval/token` (same JSON contract above).
+- **Live web app demo login:**
+  - **Email:** `demo@twiggygenie.app`
+  - **Password:** `TwiggyDemo!2026`
+  - **Profile:** Bengaluru · `veg` · Blocked allergen: `peanut` · Budget: `₹500`
+  *(Dedicated non-personal demo account; you can also sign up with any new email directly on the live app.)*
 
 ---
 
@@ -231,8 +235,8 @@ From [reports/evaluation.json](reports/evaluation.json) (`2026-12-25T09:53:57Z`,
 - [x] `POST /api/eval/token`, `/mcp`, and all 8 MCP tool names preserved verbatim
 - [x] `README.md` (setup, `.env.example`, test access, feature status, AI usage log)
 - [x] `ARCHITECTURE.md` (diagram, 16-table data model, design trade-offs)
-- [ ] Rotate previously shared Supabase password & Gemini key before live hosting
-- [ ] Verify deployed Vercel live URL works in an incognito window & paste it at the top
+- [x] Verify deployed Vercel live URL works & update top of `README.md` (`https://twiggy-genie-chi-ashy.vercel.app`)
+- [ ] Rotate previously shared Supabase password & Gemini key and update Vercel encrypted env vars
 
 ---
 
