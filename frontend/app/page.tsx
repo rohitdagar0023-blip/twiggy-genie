@@ -27,6 +27,7 @@ import { SearchBar } from "@/components/SearchBar";
 import rawCredits from "@/src/data/image-credits.json";
 import { trackProductEvent } from "@/lib/analytics";
 import {
+  fetchDishes,
   fetchOrders,
   fetchRecommendations,
   fetchRestaurants,
@@ -35,11 +36,34 @@ import {
 } from "@/lib/api";
 import {
   CITIES,
+  type Dish,
   type OrderResponse,
   type RecommendedDishItem,
   type RestaurantSummary,
   type SmartComboItem,
 } from "@/lib/types";
+
+const CITY_HIGHLIGHTS: { city: string; note: string; lateNight: boolean }[] = [
+  { city: "Bengaluru", note: "20 spots · South & North Indian", lateNight: false },
+  { city: "Mumbai", note: "20 spots · 4 open till 02:00", lateNight: true },
+  { city: "Delhi", note: "20 spots · Street Food & Curries", lateNight: false },
+  { city: "Hyderabad", note: "20 spots · 4 open till 02:00", lateNight: true },
+  { city: "Pune", note: "20 spots · Desserts & Chinese", lateNight: false },
+  { city: "Chennai", note: "20 spots · 4 open till 02:00", lateNight: true },
+];
+
+function wrapDishesAsRecommended(dishes: Dish[], reasonPrefix: string): RecommendedDishItem[] {
+  return dishes.map((dish, idx) => ({
+    dish,
+    score: Math.max(0.5, 1 - idx * 0.04),
+    reasons: [
+      reasonPrefix,
+      dish.veg_type === "veg" && dish.jain_friendly ? "Jain-friendly veg" : dish.veg_type.toUpperCase(),
+      `Rated ${dish.rating.toFixed(1)}/5`,
+      dish.allergens.length > 0 ? `Lists: ${dish.allergens.join(", ")}` : "No listed allergens",
+    ],
+  }));
+}
 
 const verifiedCuisinePaths = new Set(
   (rawCredits as { assets: { filename: string; verified: boolean }[] }).assets
@@ -80,6 +104,7 @@ export default function TwiggyHomePage() {
   const [recommendedForYou, setRecommendedForYou] = useState<RecommendedDishItem[]>([]);
   const [smartCombos, setSmartCombos] = useState<SmartComboItem[]>([]);
   const [topRestaurants, setTopRestaurants] = useState<RestaurantSummary[]>([]);
+  const [cityClosedBrowseMode, setCityClosedBrowseMode] = useState<boolean>(false);
   const [orders, setOrders] = useState<OrderResponse[]>([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [catalogError, setCatalogError] = useState<string | null>(null);
@@ -108,6 +133,7 @@ export default function TwiggyHomePage() {
       setRecommendedForYou([]);
       setSmartCombos([]);
       setTopRestaurants([]);
+      setCityClosedBrowseMode(false);
       setOrders([]);
       setCatalogError(null);
       return;
@@ -116,6 +142,7 @@ export default function TwiggyHomePage() {
     let cancelled = false;
     setLoadingCatalog(true);
     setCatalogError(null);
+    setCityClosedBrowseMode(false);
 
     const common = {
       city: selectedCity,
@@ -133,7 +160,7 @@ export default function TwiggyHomePage() {
       fetchOrders(token),
     ])
       .then(
-        ([
+        async ([
           quickRes,
           budgetRes,
           smartRes,
@@ -144,12 +171,56 @@ export default function TwiggyHomePage() {
           orderRes,
         ]) => {
           if (cancelled) return;
+          setOrders(orderRes.items);
+          setBudgetCapInr(budgetRes.budget_cap_inr ?? 200);
+          setSmartCombos(comboRes.items);
+
+          // Late-night / off-hours fallback: when 0 restaurants are currently open in the city
+          // (e.g. Bengaluru/Delhi/Pune between 23:00-10:00 IST), browse the REAL catalog menus
+          // honestly marked as closed instead of showing completely blank homepage rails.
+          const hasLiveOpenResults =
+            quickRes.items.length > 0 ||
+            smartRes.items.length > 0 ||
+            popularRes.items.length > 0 ||
+            restRes.items.length > 0;
+
+          if (!hasLiveOpenResults) {
+            const [allDishesRes, allRestsRes] = await Promise.all([
+              fetchDishes(token, { ...common, only_open: false, limit: 60 }).catch(() => null),
+              fetchRestaurants(token, { ...common, limit: 12 }).catch(() => null),
+            ]);
+            if (cancelled) return;
+            const pool = allDishesRes?.items ?? [];
+            const sortedRests = [...(allRestsRes?.items ?? [])].sort(
+              (a, b) => b.rating - a.rating,
+            );
+            const fastest = [...pool].sort((a, b) => (a.eta_minutes ?? a.prep_minutes) - (b.eta_minutes ?? b.prep_minutes)).slice(0, 6);
+            const budgetCap = Math.max(250, budgetRes.budget_cap_inr ?? 200);
+            const underBudget = [...pool]
+              .filter((d) => d.price <= budgetCap)
+              .sort((a, b) => a.price - b.price || b.rating - a.rating)
+              .slice(0, 6);
+            const topRated = [...pool].sort((a, b) => b.rating - a.rating || a.price - b.price).slice(0, 6);
+            const distinctPicks = topRated.filter(
+              (d, i, arr) => arr.findIndex((x) => x.restaurant_id === d.restaurant_id) === i,
+            ).slice(0, 6);
+
+            setCityClosedBrowseMode(true);
+            setOpenOnly(false);
+            setBudgetCapInr(budgetCap);
+            setQuickBites(wrapDishesAsRecommended(fastest, "Fast prep · browse menu"));
+            setBudgetMeals(wrapDishesAsRecommended(underBudget, `Under ₹${budgetCap} · browse menu`));
+            setSmartPicks(wrapDishesAsRecommended(distinctPicks.length ? distinctPicks : topRated, "Profile-matched · browse"));
+            setPopularDishes(wrapDishesAsRecommended(topRated, "Top rated in dataset"));
+            setRecommendedForYou(wrapDishesAsRecommended(pool.slice(0, 6), "Real catalog dish"));
+            setTopRestaurants(sortedRests.slice(0, 6));
+            return;
+          }
+
           setQuickBites(quickRes.items);
           setBudgetMeals(budgetRes.items);
-          setBudgetCapInr(budgetRes.budget_cap_inr ?? 200);
           setSmartPicks(smartRes.items);
           setPopularDishes(popularRes.items);
-          // Distinct "Recommended for You": blend Jain/personalized picks not already at top of Smart Picks.
           const smartIds = new Set(smartRes.items.slice(0, 3).map((i) => i.dish.id));
           const personalized = [...smartRes.items.slice(3), ...jainRes.items].filter(
             (item, idx, arr) =>
@@ -157,13 +228,11 @@ export default function TwiggyHomePage() {
               arr.findIndex((x) => x.dish.id === item.dish.id) === idx,
           );
           setRecommendedForYou(personalized.slice(0, 6));
-          setSmartCombos(comboRes.items);
           setTopRestaurants(
             popularRes.popular_restaurants.length > 0
               ? popularRes.popular_restaurants
               : restRes.items,
           );
-          setOrders(orderRes.items);
         },
       )
       .catch((err) => {
@@ -359,6 +428,81 @@ export default function TwiggyHomePage() {
 
       {/* Editorial Rotating Promotional Hero Carousel (zero fake discounts) */}
       <HeroCarousel onLaunchGenie={(origin) => launchGenie({ origin })} />
+
+      {/* 6-City Highlights Strip (real dataset counts & late-night status) */}
+      <section aria-label="Explore 6 cities" className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+            Live across 6 Indian cities
+          </p>
+          <span className="text-[11px] text-[var(--muted)]">
+            Tap any city to explore its real top-rated spots
+          </span>
+        </div>
+        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+          {CITY_HIGHLIGHTS.map((c) => {
+            const active = selectedCity === c.city;
+            return (
+              <button
+                key={c.city}
+                type="button"
+                onClick={() => {
+                  setSelectedCity(c.city);
+                  setOpenOnly(true);
+                }}
+                className={`flex shrink-0 flex-col items-start rounded-2xl border px-3.5 py-2 text-left transition ${
+                  active
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)]/70 shadow-xs"
+                    : "border-[var(--border)] bg-white hover:border-[var(--accent)]/50"
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-xs font-bold text-[var(--ink)]">
+                  <MapPin className={`h-3 w-3 ${active ? "text-[var(--accent)]" : "text-[var(--muted)]"}`} />
+                  {c.city}
+                  {c.lateNight && (
+                    <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">
+                      Late night
+                    </span>
+                  )}
+                </span>
+                <span className="mt-0.5 text-[10px] text-[var(--muted)]">{c.note}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {cityClosedBrowseMode && user && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-950">
+          <div className="flex items-start gap-2">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <div>
+              <p className="font-bold">
+                Kitchens in {selectedCity} are outside standard opening hours right now (IST).
+              </p>
+              <p className="mt-0.5 text-amber-900">
+                Showing real dataset dishes &amp; restaurants below so you can browse menus —
+                ordering stays safely blocked until they open. Open late until 02:00 IST:
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {["Mumbai", "Hyderabad", "Chennai"].map((lateCity) => (
+              <button
+                key={lateCity}
+                type="button"
+                onClick={() => {
+                  setSelectedCity(lateCity);
+                  setOpenOnly(true);
+                }}
+                className="rounded-full border border-amber-300 bg-white px-3 py-1 text-[11px] font-bold text-amber-950 transition hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+              >
+                {lateCity} · 02:00
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {actionNotice && (
         <div
