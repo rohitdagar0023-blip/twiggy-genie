@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { Clock, MapPin, RotateCcw, Search } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { RestaurantCardSkeleton } from "@/components/Skeletons";
@@ -11,48 +11,94 @@ import { StateIllustration } from "@/components/StateIllustration";
 import { fetchRestaurants } from "@/lib/api";
 import { CITIES, CUISINES, type RestaurantSummary } from "@/lib/types";
 
+const LATE_NIGHT_CITIES = new Set(["Mumbai", "Hyderabad", "Chennai"]);
+
 function RestaurantsDiscoveryInner() {
   const searchParams = useSearchParams();
   const { token, user } = useAuth();
+  const initializedRef = useRef(false);
 
-  const [city, setCity] = useState<string>(searchParams.get("city") ?? "");
-  const [cuisine, setCuisine] = useState<string>(searchParams.get("cuisine") ?? "");
+  const paramCity = searchParams.get("city") ?? "";
+  const paramCuisine = searchParams.get("cuisine") ?? "";
+
+  const [city, setCity] = useState<string>(paramCity);
+  const [cuisine, setCuisine] = useState<string>(paramCuisine);
   const [query, setQuery] = useState<string>("");
   const [minRating, setMinRating] = useState<string>("");
   const [onlyOpen, setOnlyOpen] = useState<boolean>(true);
+  const [closedFallbackActive, setClosedFallbackActive] = useState<boolean>(false);
   const [items, setItems] = useState<RestaurantSummary[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Sync URL query params when navigating between Discover links
   useEffect(() => {
-    if (user && !city) {
-      setCity(user.profile.city);
+    if (paramCity) {
+      setCity(paramCity);
+      initializedRef.current = true;
     }
-  }, [user, city]);
+    if (paramCuisine) setCuisine(paramCuisine);
+  }, [paramCity, paramCuisine]);
+
+  // Default city ONCE from authenticated user profile (never re-overrides user selection)
+  useEffect(() => {
+    if (user && !initializedRef.current) {
+      initializedRef.current = true;
+      if (!paramCity) setCity(user.profile.city);
+    }
+  }, [user, paramCity]);
 
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
+    setClosedFallbackActive(false);
+
+    const activeCity = city || user?.profile.city || undefined;
 
     fetchRestaurants(token, {
-      city: city || undefined,
+      city: activeCity,
       cuisine: cuisine || undefined,
       q: query.trim() || undefined,
       min_rating: minRating ? Number(minRating) : undefined,
       is_open: onlyOpen ? true : undefined,
       limit: 60,
     })
-      .then((res) => {
+      .then(async (res) => {
         if (cancelled) return;
-        setItems(res.items);
+
+        // Off-hours smart fallback: if 0 restaurants are open right now (e.g. Bengaluru/Delhi/Pune
+        // between 23:00-10:00 IST), automatically load the city's real catalog marked honestly as
+        // Closed so Discover never looks broken or empty.
+        const noNarrowFilter = !cuisine && !query.trim() && !minRating;
+        if (onlyOpen && res.items.length === 0 && noNarrowFilter) {
+          const allRes = await fetchRestaurants(token, {
+            city: activeCity,
+            limit: 60,
+          }).catch(() => null);
+          if (cancelled) return;
+          if (allRes && allRes.items.length > 0) {
+            const sorted = [...allRes.items].sort((a, b) => b.rating - a.rating);
+            setItems(sorted);
+            setTotal(allRes.total);
+            setClosedFallbackActive(true);
+            return;
+          }
+        }
+
+        const sorted = [...res.items].sort(
+          (a, b) =>
+            Number(b.is_currently_open) - Number(a.is_currently_open) || b.rating - a.rating,
+        );
+        setItems(sorted);
         setTotal(res.total);
       })
       .catch((err) => {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load restaurants.");
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load restaurants.");
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -61,7 +107,18 @@ function RestaurantsDiscoveryInner() {
     return () => {
       cancelled = true;
     };
-  }, [token, city, cuisine, query, minRating, onlyOpen]);
+  }, [token, user?.profile.city, city, cuisine, query, minRating, onlyOpen]);
+
+  const activeCityLabel = city || user?.profile.city || "Bengaluru";
+  const hasFilters = Boolean(cuisine || query.trim() || minRating || !onlyOpen);
+
+  const resetFilters = () => {
+    setCuisine("");
+    setQuery("");
+    setMinRating("");
+    setOnlyOpen(true);
+    setClosedFallbackActive(false);
+  };
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
@@ -74,13 +131,13 @@ function RestaurantsDiscoveryInner() {
             Discover restaurants
           </h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Real-time open status, Haversine ETA, and untrusted-text screening straight from the
-            Commerce API.
+            Real-time open status, Haversine ETA, and untrusted-text screening across all 6 Indian
+            cities (120 real dataset restaurants).
           </p>
         </div>
         {user && (
-          <span className="rounded-full border border-[var(--border)] bg-white px-3.5 py-1.5 text-xs font-medium text-[var(--muted)]">
-            Showing {total} result{total === 1 ? "" : "s"}
+          <span className="rounded-full border border-[var(--border)] bg-white px-3.5 py-1.5 text-xs font-medium text-[var(--muted)] tabular-nums">
+            Showing {total} restaurant{total === 1 ? "" : "s"} in {activeCityLabel}
           </span>
         )}
       </header>
@@ -109,6 +166,37 @@ function RestaurantsDiscoveryInner() {
         </div>
       ) : (
         <>
+          {/* Quick 6-city switcher pills */}
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+            {CITIES.map((c) => {
+              const active = activeCityLabel === c;
+              const isLate = LATE_NIGHT_CITIES.has(c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => {
+                    setCity(c);
+                    setOnlyOpen(true);
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
+                      : "border-[var(--border)] bg-white text-[var(--ink)] hover:border-[var(--accent)]/50"
+                  }`}
+                >
+                  <MapPin className={`h-3 w-3 ${active ? "text-[var(--accent)]" : "text-[var(--muted)]"}`} />
+                  {c}
+                  {isLate && (
+                    <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">
+                      02:00
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
           <section className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border)] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
             <div className="relative lg:col-span-2">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--muted)]" />
@@ -122,11 +210,14 @@ function RestaurantsDiscoveryInner() {
             </div>
 
             <select
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
+              aria-label="Filter by city"
+              value={activeCityLabel}
+              onChange={(e) => {
+                setCity(e.target.value);
+                setOnlyOpen(true);
+              }}
               className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
             >
-              <option value="">Profile city ({user.profile.city})</option>
               {CITIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -135,6 +226,7 @@ function RestaurantsDiscoveryInner() {
             </select>
 
             <select
+              aria-label="Filter by cuisine"
               value={cuisine}
               onChange={(e) => setCuisine(e.target.value)}
               className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
@@ -149,6 +241,7 @@ function RestaurantsDiscoveryInner() {
 
             <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
               <select
+                aria-label="Minimum rating"
                 value={minRating}
                 onChange={(e) => setMinRating(e.target.value)}
                 className="bg-transparent text-xs font-medium outline-none"
@@ -161,14 +254,50 @@ function RestaurantsDiscoveryInner() {
               <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium">
                 <input
                   type="checkbox"
-                  checked={onlyOpen}
-                  onChange={(e) => setOnlyOpen(e.target.checked)}
+                  checked={onlyOpen && !closedFallbackActive}
+                  onChange={(e) => {
+                    setClosedFallbackActive(false);
+                    setOnlyOpen(e.target.checked);
+                  }}
                   className="accent-[var(--accent)]"
                 />
                 Open
               </label>
             </div>
           </section>
+
+          {closedFallbackActive && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-950">
+              <div className="flex items-start gap-2">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                <div>
+                  <p className="font-bold">
+                    All kitchens in {activeCityLabel} are closed right now (standard hours
+                    10:00–23:00 IST).
+                  </p>
+                  <p className="mt-0.5 text-amber-900">
+                    Showing all {total} real restaurants below so you can browse menus — ordering
+                    stays safely blocked until they open. Open late until 02:00 IST:
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {["Mumbai", "Hyderabad", "Chennai"].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => {
+                      setCity(c);
+                      setOnlyOpen(true);
+                    }}
+                    className="rounded-full border border-amber-300 bg-white px-3 py-1 text-[11px] font-bold text-amber-950 transition hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+                  >
+                    {c} · 02:00
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="rounded-2xl border border-red-200 bg-red-50/70">
@@ -189,13 +318,34 @@ function RestaurantsDiscoveryInner() {
               ))}
             </div>
           ) : items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white">
+            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white pb-6 text-center">
               <StateIllustration
                 src="/images/states/no-results.svg"
                 alt="No restaurants found"
                 title="No restaurants match your filters"
-                description="Try clearing cuisine or rating filters, or turn off Open-only."
+                description={`Try showing closed kitchens in ${activeCityLabel} or resetting your filters.`}
               />
+              <div className="flex flex-wrap justify-center gap-2 px-4">
+                {onlyOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setOnlyOpen(false)}
+                    className="rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+                  >
+                    Show all {activeCityLabel} restaurants
+                  </button>
+                )}
+                {hasFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:bg-[#f2ece4]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset filters
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
