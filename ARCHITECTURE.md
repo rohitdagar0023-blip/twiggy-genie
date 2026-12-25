@@ -49,7 +49,7 @@
 
 ---
 
-## 2. Database Schema (13 Tables · Alembic `0001`–`0003`)
+## 2. Database Schema (13 Tables · Alembic `0001`–`0004`)
 
 | Table | Purpose | Key Constraints |
 | --- | --- | --- |
@@ -71,6 +71,7 @@
 - `0001_initial_schema.py` — creates all 13 tables, foreign keys, CHECK constraints, and search indexes (including GIN on `user_profiles.allergens`).
 - `0002_update_order_lifecycle_statuses.py` — enforces uppercase lifecycle states (`PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, `DELIVERED`, `CANCELLED`).
 - `0003_security_confirmation_uniqueness.py` — adds `carts.version` (`CHECK >= 1`) and `UNIQUE(orders.confirmation_id)`.
+- `0004_enable_rls_public_tables.py` — enables PostgreSQL Row Level Security (RLS) on all public application tables and `alembic_version`.
 
 ---
 

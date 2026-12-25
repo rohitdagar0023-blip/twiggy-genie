@@ -7,7 +7,7 @@ AI-assisted food ordering platform built with **FastAPI**, **SQLAlchemy 2.x**, *
 ## Key Features
 
 - **Authentication & Profiles:** Argon2id password hashing, CSPRNG opaque bearer tokens stored strictly as SHA-256 hashes (`access_tokens`), `HttpOnly` server-side Next.js session cookies (`twiggy_session`), and exact unauthenticated `POST /api/eval/token` returning `{"token": "..."}`.
-- **PostgreSQL Schema (13 Tables + Alembic `0001`–`0003`):** `users`, `user_profiles`, `addresses`, `restaurants`, `dishes`, `dish_allergens`, `carts`, `cart_items`, `orders`, `order_items`, `order_confirmations`, `order_events`, `access_tokens`. Original IDs (`R001`–`R120`, `D0001`–`D3000`) preserved verbatim.
+- **PostgreSQL Schema (13 Tables + Alembic `0001`–`0004`):** `users`, `user_profiles`, `addresses`, `restaurants`, `dishes`, `dish_allergens`, `carts`, `cart_items`, `orders`, `order_items`, `order_confirmations`, `order_events`, `access_tokens`. Original IDs (`R001`–`R120`, `D0001`–`D3000`) preserved verbatim.
 - **Commerce REST API (`/api/...`):** Restaurant discovery, restaurant details, menus, dish search (city, cuisine, veg type, Jain, max price, rating, spice `0`–`5`, allergens, Haversine ETA), cart CRUD with add-time price snapshots, order preview/placement, tracking, cancellation, and deterministic lifecycle simulation (`PLACED` → `ACCEPTED` → `PREPARING` → `OUT_FOR_DELIVERY` → `DELIVERED`).
 - **5 Independent Security Guards (`backend/app/services/`):** `diet_guard.py`, `allergen_guard.py`, `budget_guard.py`, `catalog_guard.py`, and `confirmation_guard.py` (single-use hashed 5-min confirmation IDs bound to user, cart version, delivery address, and final total; double confirmation > ₹2,000; `UNIQUE(orders.confirmation_id)`).
 - **Official MCP Python SDK v2 Server (`/mcp`):** Streamable HTTP transport with mandatory Bearer auth, DNS rebinding protection always enabled, and **exactly 8 tools**: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
@@ -21,7 +21,7 @@ AI-assisted food ordering platform built with **FastAPI**, **SQLAlchemy 2.x**, *
 ```text
 Twiggy/
 ├── backend/
-│   ├── alembic/              # Migrations 0001-0003
+│   ├── alembic/              # Migrations 0001-0004
 │   ├── app/
 │   │   ├── api/              # Commerce REST API (/api/...)
 │   │   ├── mcp/              # Official MCP SDK v2 server (/mcp, exact 8 tools)
@@ -69,7 +69,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# Apply migrations 0001-0003
+# Apply migrations 0001-0004
 alembic upgrade head
 
 # Seed unmodified dataset idempotently (run twice to verify 0 duplicates)
