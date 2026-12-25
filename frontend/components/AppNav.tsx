@@ -21,7 +21,7 @@ import { useGenieLaunch } from "./GenieLaunchContext";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/chat", label: "Genie Chat", icon: Sparkles },
+  { href: "/chat", label: "Tadka Chat", icon: Sparkles },
   { href: "/restaurants", label: "Discover", icon: Compass },
   { href: "/orders", label: "Orders", icon: Package },
   { href: "/onboarding", label: "Preferences", icon: SlidersHorizontal },
@@ -33,17 +33,17 @@ export function BrandMark() {
     <Link href="/" className="flex items-center gap-2.5">
       <img
         src="/images/brand/twiggy-favicon.svg"
-        alt="Twiggy Genie logo"
+        alt="Twiggy Tadka logo"
         width={36}
         height={36}
         className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
       />
       <div className="leading-tight whitespace-nowrap">
         <span className="block text-sm font-bold tracking-tight text-[var(--ink)]">
-          Twiggy <span className="text-[var(--accent)]">Genie</span>
+          Twiggy <span className="text-[var(--accent)]">Tadka</span>
         </span>
         <span className="hidden text-[11px] font-medium text-[var(--muted)] sm:block">
-          Safe AI Ordering
+          AI Food Concierge
         </span>
       </div>
     </Link>

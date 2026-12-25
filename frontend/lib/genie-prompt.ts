@@ -328,7 +328,7 @@ export function buildGenieSystemPrompt(
     : [];
 
   return [
-    "You are Genie, Twiggy's personal AI food concierge.",
+    "You are Tadka, Twiggy's personal AI food concierge.",
     "",
     "AUTHENTICATED USER PROFILE (NEVER forget or override):",
     `- User ID: ${user.id} (resolved server-side; never pass user_id to tools)`,

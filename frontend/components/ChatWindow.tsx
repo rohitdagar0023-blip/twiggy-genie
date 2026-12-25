@@ -149,14 +149,14 @@ export function ChatWindow({
           </Link>
           <img
             src="/images/brand/genie-avatar.svg"
-            alt="Genie AI avatar"
+            alt="Tadka AI avatar"
             width={36}
             height={36}
             className="h-8 w-8 shrink-0 rounded-full shadow-xs sm:h-9 sm:w-9"
           />
           <div className="min-w-0">
             <h1 className="truncate text-sm font-bold text-[var(--ink)]">
-              {firstName ? `Hi ${firstName}! · Genie` : "Genie Food Concierge"}
+              {firstName ? `Hi ${firstName}! · Tadka` : "Tadka Food Concierge"}
             </h1>
             <p className="hidden truncate text-[11px] text-[var(--muted)] sm:block">
               {userSummary ?? "Diet, allergen, budget & confirmation checks enforced on server"}
@@ -183,7 +183,7 @@ export function ChatWindow({
           {onReplayIntro && (
             <button
               type="button"
-              aria-label="Replay Genie intro animation"
+              aria-label="Replay Tadka intro animation"
               onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 onReplayIntro({
@@ -251,7 +251,7 @@ export function ChatWindow({
           <div className="flex items-center gap-3">
             <img
               src="/images/brand/genie-avatar.svg"
-              alt="Genie AI"
+              alt="Tadka AI"
               width={32}
               height={32}
               className="h-8 w-8 shrink-0 rounded-full"

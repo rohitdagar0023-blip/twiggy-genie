@@ -50,7 +50,7 @@ export function ChatInput({
   onSend,
   onOpenCart,
   cartCount = 0,
-  placeholder = "Ask Genie anything about food...",
+  placeholder = "Ask Tadka anything about food...",
   voice,
 }: ChatInputProps) {
   const [value, setValue] = useState("");
@@ -127,11 +127,11 @@ export function ChatInput({
       {menuOpen && (
         <div
           role="menu"
-          aria-label="Genie quick actions"
+          aria-label="Tadka quick actions"
           className="absolute bottom-[calc(100%+8px)] left-0 z-30 w-64 rounded-2xl border border-[var(--border)] bg-white p-2 shadow-xl"
         >
           <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
-            Real Genie Actions
+            Real Tadka Actions
           </p>
           {QUICK_ACTIONS.map((a) => (
             <button
@@ -230,7 +230,7 @@ export function ChatInput({
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={isListening ? "Speak now..." : placeholder}
-          aria-label="Ask Genie anything about food"
+          aria-label="Ask Tadka anything about food"
           className="max-h-32 min-h-[44px] flex-1 resize-none overflow-y-auto bg-transparent px-2 py-2.5 text-base leading-6 text-[var(--ink)] outline-none placeholder:truncate placeholder:text-[var(--muted)] disabled:opacity-50 sm:text-sm sm:leading-5"
         />
 
@@ -252,7 +252,7 @@ export function ChatInput({
                 ? "Voice input not supported in this browser — type instead"
                 : isListening
                   ? "Stop recording"
-                  : "Speak to Genie"
+                  : "Speak to Tadka"
             }
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${
               isListening

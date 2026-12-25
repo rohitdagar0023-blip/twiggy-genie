@@ -204,7 +204,7 @@ function ConciergeDishRail({
                 onClick={() => onAskDish(dish)}
                 className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-[11px] font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
               >
-                Ask Genie
+                Ask Tadka
               </button>
               {onAddDish && (
                 <button
@@ -327,7 +327,7 @@ export function GenieWelcomeHub({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
                 <Utensils className="h-3 w-3" />
-                {firstName ? `Welcome back, ${firstName}` : "Twiggy Food Concierge"}
+                {firstName ? `Welcome back, ${firstName}` : "Twiggy Tadka"}
               </span>
               {istMood && (
                 <button
@@ -374,7 +374,7 @@ export function GenieWelcomeHub({
           <div className="genie-breath relative hidden shrink-0 sm:block">
             <img
               src="/images/brand/genie-avatar.svg"
-              alt="Genie food concierge"
+              alt="Tadka food concierge"
               width={84}
               height={84}
               className="h-20 w-20 rounded-full border-4 border-white shadow-md"
@@ -390,7 +390,7 @@ export function GenieWelcomeHub({
             A few ideas to get us started
           </h3>
           <p className="text-[11px] text-[var(--muted)]">
-            Tap any idea — Genie searches live open menus matching your profile.
+            Tap any idea — Tadka searches live open menus matching your profile.
           </p>
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -444,7 +444,7 @@ export function GenieWelcomeHub({
             Sign in for live personalized recommendations
           </p>
           <p className="mt-1 text-xs text-[var(--muted)]">
-            Genie keeps all dietary &amp; allergen rules enforced on the server and shows your real
+            Tadka keeps all dietary &amp; allergen rules enforced on the server and shows your real
             previous orders, cart, and budget picks once signed in.
           </p>
           <div className="mt-3.5 flex justify-center gap-2">
@@ -539,7 +539,7 @@ export function GenieWelcomeHub({
                       className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--accent-text)] transition hover:bg-[var(--accent)] hover:text-white"
                     >
                       <RotateCcw className="h-3 w-3" />
-                      Ask Genie to reorder
+                      Ask Tadka to reorder
                     </button>
                   </div>
                 ))}

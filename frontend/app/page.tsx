@@ -312,7 +312,7 @@ export default function TwiggyHomePage() {
         );
         setActionNotice({
           kind: "ok",
-          text: "Added to your live cart. Open Genie Chat to add optional extras or preview your bill.",
+          text: "Added to your live cart. Open Tadka Chat to add optional extras or preview your bill.",
         });
       } catch (err) {
         setActionNotice({
@@ -525,7 +525,7 @@ export default function TwiggyHomePage() {
               href="/chat"
               className="rounded-xl bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
             >
-              View Cart in Genie Chat
+              View Cart in Tadka Chat
             </Link>
           )}
         </div>
@@ -765,7 +765,7 @@ export default function TwiggyHomePage() {
             href={`/chat?q=${encodeURIComponent(
               `Find budget friendly meals under ₹${budgetCapInr} in ${selectedCity}`,
             )}`}
-            hrefLabel="Ask Genie"
+            hrefLabel="Ask Tadka"
             loading={loadingCatalog}
             mobileCarousel
             isEmpty={visibleBudgetMeals.length === 0}
@@ -798,7 +798,7 @@ export default function TwiggyHomePage() {
                 " ",
               ),
             )}`}
-            hrefLabel="Ask Genie for more"
+            hrefLabel="Ask Tadka for more"
             loading={loadingCatalog}
             mobileCarousel
             isEmpty={visibleSmartPicks.length === 0}
@@ -849,7 +849,7 @@ export default function TwiggyHomePage() {
             hrefLabel="All orders"
             loading={loadingCatalog}
             isEmpty={recentOrders.length === 0}
-            emptyMessage="No previous orders yet. Place your first safe order with Genie to unlock 1-click reorder."
+            emptyMessage="No previous orders yet. Place your first safe order with Tadka to unlock 1-click reorder."
             columnsClass="grid-cols-1 md:grid-cols-2"
           >
             {recentOrders.map((order) => (
@@ -933,7 +933,7 @@ export default function TwiggyHomePage() {
             title="Personalized picks & smart combos"
             subtitle="Real dataset combinations and profile-matched dishes — zero invented discounts."
             href={`/chat?q=${encodeURIComponent(`Suggest a complete meal for me in ${selectedCity}`)}`}
-            hrefLabel="Personalize with Genie"
+            hrefLabel="Personalize with Tadka"
             loading={loadingCatalog}
             mobileCarousel
             isEmpty={visibleRecommended.length === 0 && smartCombos.length === 0}
@@ -1013,7 +1013,7 @@ export default function TwiggyHomePage() {
               Personal AI Food Concierge
             </span>
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Tell Genie your mood, spice, budget &amp; diet — we enforce every guard on the server.
+              Tell Tadka your mood, spice, budget &amp; diet — we enforce every guard on the server.
             </h2>
             <p className="max-w-xl text-sm leading-relaxed text-stone-300">
               Real MCP tool calls, verified local imagery, exact purchase-time pricing, and explicit
@@ -1025,7 +1025,7 @@ export default function TwiggyHomePage() {
                 className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
               >
                 <Sparkles className="h-4 w-4" />
-                Launch Genie Chat
+                Launch Tadka Chat
               </Link>
               <Link
                 href="/onboarding"
@@ -1039,7 +1039,7 @@ export default function TwiggyHomePage() {
           <div className="flex justify-center lg:justify-end">
             <img
               src="/images/illustrations/promo-genie.svg"
-              alt="Genie AI chat concierge and safety checks illustration"
+              alt="Tadka AI chat concierge and safety checks illustration"
               width={460}
               height={320}
               className="h-auto w-full max-w-md rounded-2xl border border-white/10 shadow-xl"
@@ -1059,7 +1059,7 @@ export default function TwiggyHomePage() {
         <div className="relative z-10">
           <img
             src="/images/brand/twiggy-wordmark.svg"
-            alt="Twiggy Genie"
+            alt="Twiggy Tadka"
             width={190}
             height={38}
             className="mb-2 h-9 w-auto"
@@ -1075,7 +1075,7 @@ export default function TwiggyHomePage() {
           className="relative z-10 inline-flex items-center gap-2 rounded-xl bg-[var(--ink)] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--accent)]"
         >
           <Sparkles className="h-4 w-4" />
-          Open Genie Chat
+          Open Tadka Chat
         </Link>
       </footer>
     </main>

@@ -6,7 +6,7 @@ import { GenieLaunchProvider } from "@/components/GenieLaunchContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Twiggy Genie — Safe AI Food Ordering",
+  title: "Twiggy Tadka — Safe AI Food Ordering",
   description:
     "AI food ordering across 6 Indian cities with backend-enforced diet, allergen, budget, and confirmation guards.",
   icons: {

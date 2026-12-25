@@ -73,7 +73,7 @@ export function GenieLaunchOverlay({
           key={launchId}
           role="dialog"
           aria-modal="true"
-          aria-label="Launching Twiggy Genie — Match My Taste"
+          aria-label="Launching Tadka — Match My Taste"
           onClick={onComplete}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -129,7 +129,7 @@ export function GenieLaunchOverlay({
               >
                 <img
                   src="/images/brand/genie-avatar.svg"
-                  alt="Twiggy Genie"
+                  alt="Tadka"
                   width={84}
                   height={84}
                   className="h-20 w-20 rounded-full"
@@ -165,7 +165,7 @@ export function GenieLaunchOverlay({
                 transition={{ duration: 0.34, delay: 0.86 }}
                 className="text-xs font-medium text-[var(--muted)] sm:text-sm"
               >
-                Opening your live Genie concierge…
+                Opening Tadka, your live food concierge…
               </motion.p>
             </div>
           </div>

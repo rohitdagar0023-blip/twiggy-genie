@@ -26,12 +26,12 @@ interface EditorialSlide {
 const EDITORIAL_SLIDES: EditorialSlide[] = [
   {
     id: "genie-match",
-    eyebrow: "Twiggy Genie · AI Food Concierge",
+    eyebrow: "Twiggy Tadka · AI Food Concierge",
     headline: "Hunger has a new",
     accentWord: "shortcut.",
     subcopy:
-      "Tell Genie your craving, spice level, and budget. Every recommendation enforces your saved diet, allergen exclusions, and live restaurant availability.",
-    ctaLabel: "Ask Genie now",
+      "Tell Tadka your craving, spice level, and budget. Every recommendation enforces your saved diet, allergen exclusions, and live restaurant availability.",
+    ctaLabel: "Ask Tadka now",
     ctaHref: "/chat",
     isGenieTrigger: true,
     image: "/images/hero/genie-hero-table.jpg",
@@ -57,7 +57,7 @@ const EDITORIAL_SLIDES: EditorialSlide[] = [
     headline: "Eat with confidence,",
     accentWord: "every time.",
     subcopy:
-      "Veg, Jain-friendly, eggetarian, or non-veg — Genie filters out disallowed dishes and blocked allergens on the backend before they ever reach your cart.",
+      "Veg, Jain-friendly, eggetarian, or non-veg — Tadka filters out disallowed dishes and blocked allergens on the backend before they ever reach your cart.",
     ctaLabel: "Set your preferences",
     ctaHref: "/onboarding",
     image: "/images/cuisines/north-indian.jpg",
@@ -91,7 +91,7 @@ export function HeroCarousel({ onLaunchGenie }: HeroCarouselProps) {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Twiggy Genie featured discovery stories"
+      aria-label="Twiggy Tadka featured discovery stories"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

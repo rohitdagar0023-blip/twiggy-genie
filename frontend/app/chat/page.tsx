@@ -160,7 +160,7 @@ function GenieChatWorkspace() {
         body: JSON.stringify({ title: firstText ? firstText.slice(0, 40) : "New conversation" }),
       });
       if (!resp.ok) {
-        throw new Error("Please log in to start a Genie conversation.");
+        throw new Error("Please log in to start a Tadka conversation.");
       }
       const data = (await resp.json()) as { thread: ChatThread };
       setThreads((prev) => [data.thread, ...prev]);
@@ -209,7 +209,7 @@ function GenieChatWorkspace() {
     async (text: string, forceNewThread = false) => {
       if (sending) return;
       if (!user) {
-        setChatError("Please log in first so Genie can connect securely to your MCP session.");
+        setChatError("Please log in first so Tadka can connect securely to your MCP session.");
         return;
       }
 
@@ -364,7 +364,7 @@ function GenieChatWorkspace() {
           }
         }
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to reach Genie AI.";
+        const msg = err instanceof Error ? err.message : "Failed to reach Tadka AI.";
         updateThreadMessages(threadId, (msgs) =>
           msgs.map((m) =>
             m.id === assistantId

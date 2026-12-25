@@ -118,7 +118,7 @@ export function MessageBubble({
         ) : (
           <img
             src="/images/brand/genie-avatar.svg"
-            alt="Genie AI"
+            alt="Tadka AI"
             width={32}
             height={32}
             className="h-7 w-7 object-cover sm:h-8 sm:w-8"
@@ -343,7 +343,7 @@ export function MessageBubble({
               ) : (
                 <button
                   type="button"
-                  aria-label="Listen to Genie response"
+                  aria-label="Listen to Tadka response"
                   onClick={onSpeak}
                   className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-[var(--muted)] transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]"
                 >

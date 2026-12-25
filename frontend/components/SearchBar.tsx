@@ -138,11 +138,11 @@ export function SearchBar({ token, user, city, onAddDish }: SearchBarProps) {
         )}
         <button
           type="submit"
-          aria-label="Ask Genie"
+          aria-label="Ask Tadka"
           className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-[var(--ink)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent)]"
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Ask Genie</span>
+          <span className="hidden sm:inline">Ask Tadka</span>
         </button>
       </form>
 
@@ -186,7 +186,7 @@ export function SearchBar({ token, user, city, onAddDish }: SearchBarProps) {
                 onClick={() => submitToGenie(query)}
                 className="inline-flex items-center gap-1 font-semibold text-[var(--accent-text)] hover:underline"
               >
-                Ask Genie to find alternatives <ArrowRight className="h-3 w-3" />
+                Ask Tadka to find alternatives <ArrowRight className="h-3 w-3" />
               </button>
             </div>
           ) : (

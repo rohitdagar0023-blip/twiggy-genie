@@ -90,7 +90,7 @@ export function CartPanel({
               src="/images/states/empty-cart.svg"
               alt="Empty cart"
               title="Your cart is empty"
-              description="Add dishes from Discover or ask Genie for safe recommendations."
+              description="Add dishes from Discover or ask Tadka for safe recommendations."
               action={
                 <Link
                   href="/restaurants"

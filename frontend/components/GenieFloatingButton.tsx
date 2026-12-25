@@ -1,7 +1,6 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { Sparkles } from "lucide-react";
 
 interface GenieFloatingButtonProps {
   onLaunch: (origin: { x: number; y: number }) => void;
@@ -56,7 +55,7 @@ export function GenieFloatingButton({
 
       <motion.button
         type="button"
-        aria-label={isBottomNav ? "Open Genie AI food assistant" : "Launch Genie AI chat"}
+        aria-label={isBottomNav ? "Open Tadka AI food assistant" : "Launch Tadka AI chat"}
         onClick={handleClick}
         whileHover={reduced ? undefined : { scale: 1.07 }}
         whileTap={reduced ? undefined : { scale: 0.92 }}
@@ -73,15 +72,21 @@ export function GenieFloatingButton({
           ease: "easeInOut",
         }}
         className={`relative z-10 flex flex-col items-center justify-center rounded-full border-4 border-[var(--surface)] text-white shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 ${
-          isBottomNav ? "-mt-7 h-[60px] w-[60px]" : "h-14 w-14 shadow-2xl"
+          isBottomNav ? "-mt-7 h-[62px] w-[62px]" : "h-15 w-15 shadow-2xl"
         } ${
           active
             ? "bg-gradient-to-br from-[#ea580c] to-[#9333ea]"
-            : "bg-gradient-to-br from-[#f97316] via-[#ea580c] to-[#c084fc]"
+            : "bg-gradient-to-br from-[#ff8b3d] via-[#ea580c] to-[#c084fc]"
         }`}
       >
-        <Sparkles className="h-5 w-5" />
-        <span className="mt-0.5 text-[9px] font-extrabold tracking-wide">Genie</span>
+        <img
+          src="/images/brand/genie-avatar.svg"
+          alt=""
+          width={28}
+          height={28}
+          className="h-7 w-7 rounded-full shadow-xs"
+        />
+        <span className="-mt-0.5 text-[9px] font-extrabold tracking-wide">Tadka</span>
       </motion.button>
     </div>
   );

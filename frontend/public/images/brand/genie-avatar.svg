@@ -1,21 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Genie AI avatar">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Tadka AI logo">
   <defs>
-    <linearGradient id="genieBg" x1="10" y1="8" x2="72" y2="74" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#F97316"/>
+    <linearGradient id="tadkaBg" x1="8" y1="6" x2="72" y2="74" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8B3D"/>
+      <stop offset="0.55" stop-color="#EA580C"/>
       <stop offset="1" stop-color="#C2410C"/>
     </linearGradient>
+    <linearGradient id="tadkaFlame" x1="36" y1="15" x2="36" y2="41" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FEF3C7"/>
+      <stop offset="0.65" stop-color="#FDE68A"/>
+      <stop offset="1" stop-color="#FDBA74"/>
+    </linearGradient>
   </defs>
-  <circle cx="40" cy="40" r="38" fill="url(#genieBg)"/>
-  <circle cx="40" cy="40" r="34" stroke="#FFF8F0" stroke-opacity="0.35" stroke-width="2"/>
-  <!-- Minimal warm cloche / genie lamp silhouette -->
-  <path d="M21 48C21 37.5066 29.5066 29 40 29C50.4934 29 59 37.5066 59 48H21Z" fill="#FFF8F0"/>
-  <rect x="17" y="51" width="46" height="5" rx="2.5" fill="#FFF8F0"/>
-  <!-- Subtle friendly eyes inside dome -->
-  <circle cx="33.5" cy="41.5" r="2.5" fill="#1C1917"/>
-  <circle cx="46.5" cy="41.5" r="2.5" fill="#1C1917"/>
-  <path d="M36 45.2C37.2 46.6 42.8 46.6 44 45.2" stroke="#EA580C" stroke-width="2" stroke-linecap="round"/>
-  <!-- Floating golden spark above crown -->
-  <path d="M40 13L42.8 19.2L49 22L42.8 24.8L40 31L37.2 24.8L31 22L37.2 19.2L40 13Z" fill="#FDE68A"/>
-  <circle cx="56" cy="24" r="2.2" fill="#FFF8F0"/>
-  <circle cx="24" cy="27" r="1.6" fill="#FDE68A"/>
+  <circle cx="40" cy="40" r="38" fill="url(#tadkaBg)"/>
+  <circle cx="40" cy="40" r="34" stroke="#FFF8F0" stroke-opacity="0.3" stroke-width="1.75"/>
+  <!-- Minimal sizzling flame droplet rising from tadka pan -->
+  <path d="M36 14.5C36 14.5 46.5 23.2 46.5 31.2C46.5 36.8 41.8 40.8 36 40.8C30.2 40.8 25.5 36.8 25.5 31.2C25.5 26.8 29.2 22.8 31.6 20.6C31.3 23.8 32.8 25.8 34.4 26.3C33.4 22.2 36 14.5 36 14.5Z" fill="url(#tadkaFlame)"/>
+  <path d="M36 27C36 27 40.2 30.8 40.2 34C40.2 36.3 38.3 38 36 38C33.7 38 31.8 36.3 31.8 34C31.8 31.8 34.2 29 36 27Z" fill="#FFFDF9"/>
+  <!-- Minimal geometric tadka pan bowl + angled ladle handle -->
+  <path d="M19 45.5C19 44.67 19.67 44 20.5 44H51.5C52.33 44 53 44.67 53 45.5V46C53 54.84 45.84 62 37 62H35C26.16 62 19 54.84 19 46V45.5Z" fill="#FFF8F0"/>
+  <path d="M51 47L63 39" stroke="#FFF8F0" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Subtle sizzling tempering sparks -->
+  <circle cx="51" cy="24" r="2.6" fill="#FEF3C7"/>
+  <circle cx="56.5" cy="18.5" r="1.7" fill="#FFF8F0" fill-opacity="0.9"/>
+  <circle cx="22.5" cy="25.5" r="2" fill="#FDE68A"/>
+  <circle cx="19" cy="34" r="1.4" fill="#FFF8F0" fill-opacity="0.8"/>
 </svg>
