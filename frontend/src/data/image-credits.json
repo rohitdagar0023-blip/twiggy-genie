@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "notice": "All entries are awaiting verified, properly licensed local assets under frontend/public/images/. No photographer names, source pages, licenses, or URLs are fabricated.",
-  "totalAssetsPlanned": 63,
-  "verifiedAssetsCount": 10,
+  "totalAssetsPlanned": 71,
+  "verifiedAssetsCount": 18,
   "missingAssetsCount": 53,
   "assets": [
     {
@@ -760,6 +760,102 @@
       "imageType": "editorial_illustration",
       "verified": false,
       "status": "missing"
+    },
+    {
+      "filename": "/images/restaurants/south-indian-2.jpg",
+      "category": "restaurants",
+      "alt": "South Indian breakfast spread with idli, medu vada, sambar, and chutneys (representative cuisine photograph)",
+      "source": "Twiggy Genie Local Editorial Generation",
+      "photographer": "Generated via image-generator",
+      "sourcePage": null,
+      "license": "Project-local generated editorial asset",
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    {
+      "filename": "/images/restaurants/north-indian-2.jpg",
+      "category": "restaurants",
+      "alt": "North Indian spread with palak paneer, garlic naan, jeera rice, and raita (representative cuisine photograph)",
+      "source": "Twiggy Genie Local Editorial Generation",
+      "photographer": "Generated via image-generator",
+      "sourcePage": null,
+      "license": "Project-local generated editorial asset",
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    {
+      "filename": "/images/restaurants/chinese-2.jpg",
+      "category": "restaurants",
+      "alt": "Indo-Chinese hakka noodles and vegetable manchurian (representative cuisine photograph)",
+      "source": "Twiggy Genie Local Editorial Generation",
+      "photographer": "Generated via image-generator",
+      "sourcePage": null,
+      "license": "Project-local generated editorial asset",
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    {
+      "filename": "/images/restaurants/street-food-2.jpg",
+      "category": "restaurants",
+      "alt": "Mumbai street food pani puri and ragda chaat platter (representative cuisine photograph)",
+      "source": "Twiggy Genie Local Editorial Generation",
+      "photographer": "Generated via image-generator",
+      "sourcePage": null,
+      "license": "Project-local generated editorial asset",
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    {
+      "filename": "/images/restaurants/healthy-2.jpg",
+      "category": "restaurants",
+      "alt": "Healthy Indian grain bowl with roasted chickpeas, avocado, and paneer (representative cuisine photograph)",
+      "source": "Twiggy Genie Local Editorial Generation",
+      "photographer": "Generated via image-generator",
+      "sourcePage": null,
+      "license": "Project-local generated editorial asset",
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    {
+      "filename": "/images/restaurants/seafood-2.jpg",
+      "category": "restaurants",
+      "alt": "Indian coastal masala fish fillets and Malabar curry (representative cuisine photograph)",
+      "source": "Twiggy Genie Local Editorial Generation",
+      "photographer": "Generated via image-generator",
+      "sourcePage": null,
+      "license": "Project-local generated editorial asset",
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    {
+      "filename": "/images/restaurants/biryani-2.jpg",
+      "category": "restaurants",
+      "alt": "Saffron dum biryani in clay handi with raita and salan (representative cuisine photograph)",
+      "source": "Twiggy Genie Local Editorial Generation",
+      "photographer": "Generated via image-generator",
+      "sourcePage": null,
+      "license": "Project-local generated editorial asset",
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
+    },
+    {
+      "filename": "/images/restaurants/desserts-2.jpg",
+      "category": "restaurants",
+      "alt": "Indian desserts rasmalai and warm crispy jalebi (representative cuisine photograph)",
+      "source": "Twiggy Genie Local Editorial Generation",
+      "photographer": "Generated via image-generator",
+      "sourcePage": null,
+      "license": "Project-local generated editorial asset",
+      "imageType": "cuisine_fallback",
+      "verified": true,
+      "status": "verified"
     }
   ]
 }

@@ -101,7 +101,7 @@ test("getDishImage enforces combo disclosure and fallback chain", () => {
   assert.equal(defaultFallback.imageType, "default_fallback");
 });
 
-test("getRestaurantImage never invents logos or interiors", () => {
+test("getRestaurantImage never invents logos or interiors and rotates distinct cuisine variants", () => {
   const r = getRestaurantImage({
     restaurantId: "R001",
     name: "Chaat Hub 1",
@@ -112,6 +112,14 @@ test("getRestaurantImage never invents logos or interiors", () => {
   assert.equal(r.imageType, "cuisine_fallback");
   assert.equal(r.isActualRestaurantPhoto, false);
   assert.match(r.disclosure, /not the actual restaurant logo or interior/i);
+
+  const seen = new Set();
+  for (const id of ["R001", "R002", "R003", "R004", "R005", "R006"]) {
+    const img = getRestaurantImage({ restaurantId: id, cuisine: "South Indian" });
+    assert.equal(img.isActualRestaurantPhoto, false);
+    seen.add(img.src);
+  }
+  assert.equal(seen.size, 2, "Expected both verified South Indian editorial variants to be used");
 });
 
 test("sanitizeLocalImagePath blocks external, protocol-relative, data, and traversal URLs", () => {
@@ -126,7 +134,7 @@ test("sanitizeLocalImagePath blocks external, protocol-relative, data, and trave
 });
 
 test("image-credits manifest tracks required fields honestly with zero fake credits", () => {
-  assert.ok(imageCredits.assets.length === 63);
+  assert.ok(imageCredits.assets.length === 71);
   for (const asset of imageCredits.assets) {
     assert.ok("filename" in asset);
     assert.ok("alt" in asset);
