@@ -14,6 +14,7 @@ import {
   ApiError,
   fetchCart,
   getMe,
+  logoutRequest,
   removeCartItemById,
   updateCartItemQty,
 } from "@/lib/api";
@@ -65,6 +66,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [cartError, setCartError] = useState<string | null>(null);
 
   const clearSession = useCallback(() => {
+    const activeToken =
+      token ??
+      (() => {
+        try {
+          return localStorage.getItem(TOKEN_STORAGE_KEY);
+        } catch {
+          return null;
+        }
+      })();
+    if (activeToken) {
+      void logoutRequest(activeToken).catch(() => {});
+    }
     setToken(null);
     setUser(null);
     setCart(EMPTY_CART);
@@ -76,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // ignore storage errors
     }
     void fetch("/api/auth/session", { method: "DELETE" }).catch(() => {});
-  }, []);
+  }, [token]);
 
   const refreshCart = useCallback(async (explicitToken?: string | null) => {
     const activeToken = explicitToken ?? token;

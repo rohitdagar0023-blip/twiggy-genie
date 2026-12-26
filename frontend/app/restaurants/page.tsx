@@ -8,7 +8,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { RestaurantCardSkeleton } from "@/components/Skeletons";
 import { StateIllustration } from "@/components/StateIllustration";
-import { fetchRestaurants } from "@/lib/api";
+import { fetchPublicCatalogPreview, fetchRestaurants } from "@/lib/api";
 import { CITIES, CUISINES, type RestaurantSummary } from "@/lib/types";
 
 const LATE_NIGHT_CITIES = new Set(["Mumbai", "Hyderabad", "Chennai"]);
@@ -50,13 +50,59 @@ function RestaurantsDiscoveryInner() {
   }, [user, paramCity]);
 
   useEffect(() => {
-    if (!token) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
     setClosedFallbackActive(false);
 
-    const activeCity = city || user?.profile.city || undefined;
+    const activeCity = city || user?.profile.city || "Bengaluru";
+
+    if (!token) {
+      fetchPublicCatalogPreview({
+        city: activeCity,
+        cuisine: cuisine || undefined,
+        q: query.trim() || undefined,
+        min_rating: minRating ? Number(minRating) : undefined,
+        only_open: onlyOpen,
+        limit: 60,
+      })
+        .then(async (res) => {
+          if (cancelled) return;
+          const noNarrowFilter = !cuisine && !query.trim() && !minRating;
+          if (onlyOpen && res.restaurants.length === 0 && noNarrowFilter) {
+            const allRes = await fetchPublicCatalogPreview({
+              city: activeCity,
+              only_open: false,
+              limit: 60,
+            }).catch(() => null);
+            if (cancelled) return;
+            if (allRes && allRes.restaurants.length > 0) {
+              setItems([...allRes.restaurants].sort((a, b) => b.rating - a.rating));
+              setTotal(allRes.total_restaurants);
+              setClosedFallbackActive(true);
+              return;
+            }
+          }
+          const sorted = [...res.restaurants].sort(
+            (a, b) =>
+              Number(b.is_currently_open) - Number(a.is_currently_open) || b.rating - a.rating,
+          );
+          setItems(sorted);
+          setTotal(res.total_restaurants);
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : "Failed to load restaurants.");
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    }
 
     fetchRestaurants(token, {
       city: activeCity,
@@ -135,37 +181,27 @@ function RestaurantsDiscoveryInner() {
             cities (120 real dataset restaurants).
           </p>
         </div>
-        {user && (
-          <span className="rounded-full border border-[var(--border)] bg-white px-3.5 py-1.5 text-xs font-medium text-[var(--muted)] tabular-nums">
-            Showing {total} restaurant{total === 1 ? "" : "s"} in {activeCityLabel}
-          </span>
-        )}
+        <span className="rounded-full border border-[var(--border)] bg-white px-3.5 py-1.5 text-xs font-medium text-[var(--muted)] tabular-nums">
+          Showing {total} restaurant{total === 1 ? "" : "s"} in {activeCityLabel}
+        </span>
       </header>
 
-      {!user ? (
-        <div className="rounded-3xl border border-[var(--border)] bg-white p-10 text-center shadow-sm">
-          <h2 className="text-lg font-bold">Sign in to browse live restaurants</h2>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            Restaurant discovery requires authentication so results respect your saved city, diet,
-            and allergen profile.
-          </p>
-          <div className="mt-5 flex justify-center gap-3">
-            <Link
-              href="/login"
-              className="rounded-xl bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/signup"
-              className="rounded-xl border border-[var(--border)] px-5 py-2 text-sm font-semibold"
-            >
-              Sign up
-            </Link>
-          </div>
+      {!user && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--accent)]/30 bg-[#fff8f0] px-4 py-3 text-xs text-[var(--ink)]">
+          <span>
+            <strong>Public preview:</strong> Browse all 120 real dataset restaurants across 6
+            cities. Sign in (demo account on login page) to enforce diet/allergens and order.
+          </span>
+          <Link
+            href="/login"
+            className="shrink-0 rounded-xl bg-[var(--accent)] px-3.5 py-1.5 font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+          >
+            Log in
+          </Link>
         </div>
-      ) : (
-        <>
+      )}
+
+      <>
           {/* Quick 6-city switcher pills */}
           <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             {CITIES.map((c) => {
@@ -355,7 +391,6 @@ function RestaurantsDiscoveryInner() {
             </div>
           )}
         </>
-      )}
     </main>
   );
 }

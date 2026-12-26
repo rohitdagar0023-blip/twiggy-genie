@@ -136,8 +136,16 @@ class Settings(BaseSettings):
                 raise ValueError("DATABASE_URL must be set when ENVIRONMENT=production.")
             if not self.jwt_secret_key.strip():
                 raise ValueError("JWT_SECRET_KEY must be set when ENVIRONMENT=production.")
+            if len(self.jwt_secret_key.strip()) < 32:
+                raise ValueError(
+                    "JWT_SECRET_KEY must be at least 32 characters when ENVIRONMENT=production."
+                )
             if not self.eval_token_secret.strip():
                 raise ValueError("EVAL_TOKEN_SECRET must be set when ENVIRONMENT=production.")
+            if len(self.eval_token_secret.strip()) < 32:
+                raise ValueError(
+                    "EVAL_TOKEN_SECRET must be at least 32 characters when ENVIRONMENT=production."
+                )
         return self
 
     @property

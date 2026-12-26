@@ -8,7 +8,7 @@ import { hasExplicitConfirmation } from "@/lib/genie-prompt";
 import { BACKEND_BASE_URL, getServerSessionToken } from "@/lib/session";
 import type { CartResponse, ChatMessageItem, OrderPreviewResponse, UserMe } from "@/lib/types";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 function countPriorConfirmationsAfterLastPreview(messages: ChatMessageItem[]): number {
   let lastPreviewIdx = -1;

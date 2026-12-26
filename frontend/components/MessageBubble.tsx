@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import {
   AlertCircle,
   ExternalLink,
@@ -105,6 +106,15 @@ export function MessageBubble({
       message.order.status !== "DELIVERED" &&
       message.order.status !== "CANCELLED",
   );
+  const trackedOrderId = message.order?.id ?? null;
+
+  useEffect(() => {
+    if (!isOrderActive || !trackedOrderId || !onRefreshOrder) return;
+    const id = window.setInterval(() => {
+      void onRefreshOrder(trackedOrderId);
+    }, 8000);
+    return () => window.clearInterval(id);
+  }, [isOrderActive, trackedOrderId, onRefreshOrder]);
 
   return (
     <div className={`animate-fade-up flex gap-2 sm:gap-3 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
@@ -258,9 +268,17 @@ export function MessageBubble({
           <div className="space-y-2.5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/60 via-white to-[var(--surface)] p-3.5 text-left shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                  Live Order Tracker · #{message.order.id.slice(0, 8)}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                    Live Order Tracker · #{message.order.id.slice(0, 8)}
+                  </p>
+                  {isOrderActive && onRefreshOrder && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-600" />
+                      Live tracking active
+                    </span>
+                  )}
+                </div>
                 <p className="text-sm font-bold text-[var(--ink)]">
                   {message.order.restaurant_name} · ₹{message.order.total_amount}
                 </p>

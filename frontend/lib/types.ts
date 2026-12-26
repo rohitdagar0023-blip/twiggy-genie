@@ -101,6 +101,16 @@ export interface RestaurantSummary {
   available_dishes_count?: number | null;
 }
 
+export interface PublicCatalogPreviewResponse {
+  city: string;
+  open_count: number;
+  total_restaurants: number;
+  total_dishes: number;
+  late_night_cities: string[];
+  restaurants: RestaurantSummary[];
+  dishes: Dish[];
+}
+
 export interface RestaurantListResponse {
   total: number;
   items: RestaurantSummary[];

@@ -44,10 +44,18 @@ export async function POST(req: Request) {
   }
 
   // Verify token against the real backend before setting the HttpOnly session cookie.
-  const verify = await fetch(`${BACKEND_BASE_URL}/api/auth/me`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    cache: "no-store",
-  });
+  let verify: Response;
+  try {
+    verify = await fetch(`${BACKEND_BASE_URL}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      cache: "no-store",
+    });
+  } catch {
+    return Response.json(
+      { error: "Twiggy backend is temporarily unavailable. Please try again." },
+      { status: 503 },
+    );
+  }
   if (!verify.ok) {
     return Response.json({ error: "Invalid bearer token." }, { status: 401 });
   }
@@ -58,6 +66,18 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE() {
+  const token = await getServerSessionToken();
+  if (token) {
+    try {
+      await fetch(`${BACKEND_BASE_URL}/api/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        cache: "no-store",
+      });
+    } catch {
+      // Clear local session cookie even if backend is temporarily unreachable.
+    }
+  }
   await clearServerSessionCookie();
   return Response.json({ ok: true });
 }

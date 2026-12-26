@@ -9,12 +9,14 @@ from app.api.deps import get_current_principal
 from app.database import get_db
 from app.schemas.commerce import (
     DishListResponse,
+    PublicCatalogPreviewResponse,
     RestaurantListResponse,
     RestaurantMenuResponse,
     RestaurantSummary,
 )
 from app.services.auth_service import AuthenticatedPrincipal
 from app.services.catalog_service import (
+    get_public_catalog_preview,
     get_restaurant_detail,
     get_restaurant_menu,
     search_dishes,
@@ -30,6 +32,41 @@ def _raise_http(exc: CommerceError) -> None:
         status_code=exc.status_code,
         detail={"code": exc.code, "message": exc.message},
     ) from exc
+
+
+@router.get(
+    "/catalog/public-preview",
+    response_model=PublicCatalogPreviewResponse,
+    summary="Public read-only catalog preview",
+    description=(
+        "Zero-PII read-only restaurant and dish preview for logged-out visitors so homepage "
+        "cuisine cards and filter chips stay interactive. Descriptions remain wrapped as "
+        "untrusted catalog data; cart and ordering still require authentication."
+    ),
+)
+def public_catalog_preview(
+    city: str | None = Query(default="Bengaluru", description="City name."),
+    cuisine: str | None = Query(default=None, description="Cuisine filter."),
+    q: str | None = Query(default=None, description="Keyword search in dish/restaurant name."),
+    min_rating: float | None = Query(default=None, ge=0.0, le=5.0),
+    max_price: int | None = Query(default=None, gt=0),
+    only_open: bool = Query(
+        default=False,
+        description="When true, excludes closed and outside-open-hours restaurants.",
+    ),
+    limit: int = Query(default=24, ge=1, le=60),
+    db: Session = Depends(get_db),
+) -> PublicCatalogPreviewResponse:
+    return get_public_catalog_preview(
+        db,
+        city=city,
+        cuisine=cuisine,
+        q=q,
+        min_rating=min_rating,
+        max_price=max_price,
+        only_open=only_open,
+        limit=limit,
+    )
 
 
 @router.get(

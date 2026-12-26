@@ -29,6 +29,7 @@ import { trackProductEvent } from "@/lib/analytics";
 import {
   fetchDishes,
   fetchOrders,
+  fetchPublicCatalogPreview,
   fetchRecommendations,
   fetchRestaurants,
   fetchSmartCombos,
@@ -125,24 +126,80 @@ export default function TwiggyHomePage() {
   }, [user?.profile.city]);
 
   useEffect(() => {
-    if (!token) {
-      setQuickBites([]);
-      setBudgetMeals([]);
-      setSmartPicks([]);
-      setPopularDishes([]);
-      setRecommendedForYou([]);
-      setSmartCombos([]);
-      setTopRestaurants([]);
-      setCityClosedBrowseMode(false);
-      setOrders([]);
-      setCatalogError(null);
-      return;
-    }
-
     let cancelled = false;
     setLoadingCatalog(true);
     setCatalogError(null);
     setCityClosedBrowseMode(false);
+
+    if (!token) {
+      // Zero-PII public preview so logged-out / incognito visitors can test every
+      // cuisine card, city selector, and filter chip against real Supabase data.
+      fetchPublicCatalogPreview({
+        city: selectedCity,
+        cuisine: selectedCuisine || undefined,
+        only_open: true,
+        limit: 48,
+      })
+        .then(async (openRes) => {
+          if (cancelled) return;
+          let pool = openRes.dishes;
+          let rests = openRes.restaurants;
+          if (pool.length === 0 && rests.length === 0) {
+            const allRes = await fetchPublicCatalogPreview({
+              city: selectedCity,
+              cuisine: selectedCuisine || undefined,
+              only_open: false,
+              limit: 48,
+            });
+            if (cancelled) return;
+            pool = allRes.dishes;
+            rests = allRes.restaurants;
+            setCityClosedBrowseMode(true);
+            setOpenOnly(false);
+          }
+          const fastest = [...pool]
+            .sort((a, b) => (a.eta_minutes ?? a.prep_minutes) - (b.eta_minutes ?? b.prep_minutes))
+            .slice(0, 6);
+          const underBudget = [...pool]
+            .filter((d) => d.price <= 250)
+            .sort((a, b) => a.price - b.price || b.rating - a.rating)
+            .slice(0, 6);
+          const topRated = [...pool]
+            .sort((a, b) => b.rating - a.rating || a.price - b.price)
+            .slice(0, 6);
+          const distinctPicks = topRated
+            .filter((d, i, arr) => arr.findIndex((x) => x.restaurant_id === d.restaurant_id) === i)
+            .slice(0, 6);
+
+          setBudgetCapInr(250);
+          setQuickBites(wrapDishesAsRecommended(fastest, "Public preview · fast ETA"));
+          setBudgetMeals(wrapDishesAsRecommended(underBudget, "Under ₹250 · real price"));
+          setSmartPicks(
+            wrapDishesAsRecommended(
+              distinctPicks.length > 0 ? distinctPicks : topRated,
+              "Top pick in dataset",
+            ),
+          );
+          setPopularDishes(wrapDishesAsRecommended(topRated, "Top rated in dataset"));
+          setRecommendedForYou(wrapDishesAsRecommended(pool.slice(0, 6), "Real catalog dish"));
+          setTopRestaurants(rests.slice(0, 6));
+          setSmartCombos([]);
+          setOrders([]);
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setCatalogError(
+            err instanceof Error ? err.message : "Could not load live catalog preview.",
+          );
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingCatalog(false);
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    }
 
     const common = {
       city: selectedCity,
@@ -297,6 +354,14 @@ export default function TwiggyHomePage() {
       restaurantId?: string,
       priceInr?: number,
     ) => {
+      if (!token) {
+        setActionNotice({
+          kind: "error",
+          text: "Sign in to add dishes to your cart — your saved diet & allergen rules are enforced server-side.",
+        });
+        router.push("/login");
+        return;
+      }
       setAddingDishId(dishId);
       setActionNotice(null);
       try {
@@ -472,7 +537,7 @@ export default function TwiggyHomePage() {
         </div>
       </section>
 
-      {cityClosedBrowseMode && user && (
+      {cityClosedBrowseMode && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-950">
           <div className="flex items-start gap-2">
             <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
@@ -561,13 +626,7 @@ export default function TwiggyHomePage() {
                 key={c.name}
                 type="button"
                 onClick={() => {
-                  if (user) {
-                    setSelectedCuisine(active ? "" : c.name);
-                  } else {
-                    router.push(
-                      `/chat?q=${encodeURIComponent(`Show me ${c.name} dishes in ${selectedCity}`)}`,
-                    );
-                  }
+                  setSelectedCuisine(active ? "" : c.name);
                 }}
                 className={`group overflow-hidden rounded-2xl border bg-white text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md ${
                   active
@@ -693,38 +752,28 @@ export default function TwiggyHomePage() {
         )}
       </section>
 
-      {!user ? (
-        <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {[
-            {
-              icon: Sparkles,
-              title: "Personalized Live Catalog",
-              desc: "Sign in to load Quick Bites, Budget Meals, Smart Picks, Popular Dishes, and Top Rated Restaurants straight from PostgreSQL.",
-            },
-            {
-              icon: Clock,
-              title: "Honest Imagery & Prices",
-              desc: "Consistent 4:3 food photography, real Haversine ETAs, exact summed combo prices, and zero fake restaurant logos.",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Backend-Enforced Safety",
-              desc: "Every suggestion honors your saved diet, allergen exclusions, open hours, and explicit checkout approval.",
-            },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div
-              key={title}
-              className="rounded-3xl border border-[var(--border)] bg-white p-6 shadow-sm"
-            >
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
-                <Icon className="h-5 w-5" />
-              </span>
-              <h3 className="mt-4 text-lg font-bold text-[var(--ink)]">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
+      {!user && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--accent)]/30 bg-gradient-to-r from-[#fff8f0] via-white to-[#f6effb] px-4 py-3 text-xs text-[var(--ink)] shadow-xs">
+          <div className="flex items-start gap-2.5">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+            <div>
+              <p className="font-bold">Browsing live public catalog preview ({selectedCity})</p>
+              <p className="mt-0.5 text-[var(--muted)]">
+                Every cuisine, city, and filter chip works right now on real Supabase data. Sign in
+                for diet/allergen enforcement, cart sync, and Tadka AI ordering.
+              </p>
             </div>
-          ))}
-        </section>
-      ) : catalogError ? (
+          </div>
+          <Link
+            href="/login"
+            className="shrink-0 rounded-xl bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+          >
+            Log in (Demo available)
+          </Link>
+        </div>
+      )}
+
+      {catalogError ? (
         <div className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{catalogError}</span>
@@ -787,11 +836,15 @@ export default function TwiggyHomePage() {
           <DiscoveryRail
             eyebrow="3 · Smart Picks"
             title={`Diverse picks tailored for ${selectedCity}`}
-            subtitle={`Ranked using your profile, past orders, rating, ETA, and budget (${user.profile.diet}${
-              user.profile.allergens.length > 0
-                ? `, no ${user.profile.allergens.join(", ")}`
-                : ""
-            }).`}
+            subtitle={
+              user
+                ? `Ranked using your profile, past orders, rating, ETA, and budget (${user.profile.diet}${
+                    user.profile.allergens.length > 0
+                      ? `, no ${user.profile.allergens.join(", ")}`
+                      : ""
+                  }).`
+                : "Top diverse picks from the live dataset. Sign in to enforce your diet & allergen exclusions."
+            }
             href={`/chat?q=${encodeURIComponent(
               `Recommend 4 diverse ${selectedCuisine || ""} dishes in ${selectedCity}`.replace(
                 /\s+/g,
@@ -841,6 +894,7 @@ export default function TwiggyHomePage() {
           </DiscoveryRail>
 
           {/* 5. Reorder Favourites */}
+          {user && (
           <DiscoveryRail
             eyebrow="5 · Reorder Favourites"
             title="Order your past picks again"
@@ -904,6 +958,7 @@ export default function TwiggyHomePage() {
               </article>
             ))}
           </DiscoveryRail>
+          )}
 
           {/* 6. Top Rated Restaurants */}
           <DiscoveryRail

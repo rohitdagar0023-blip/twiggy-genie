@@ -1,11 +1,11 @@
 # Twiggy Genie — AI Food Concierge & MCP Platform
 
-**Twiggy Genie helps users discover food and place orders through natural conversation** — either on the Twiggy web app or from any external MCP-compatible AI assistant (Claude Desktop, Cursor, or MCP Inspector).
+**Twiggy Genie (branded as _Tadka_ in the live UI) helps users discover food and place orders through natural conversation** — either on the Twiggy web app or from any external MCP-compatible AI assistant (Claude Desktop, Cursor, or MCP Inspector).
 
 It has three parts:
-1. **Commerce REST API** — auth, profiles, catalog search, carts, orders, and status simulator.
+1. **Commerce REST API** — auth (incl. token-revoking logout), profiles, catalog search, zero-PII public preview, carts, orders, SSE status stream, and status simulator.
 2. **Authenticated MCP server (`/mcp`)** — exposes the exact 8 required ordering tools over Streamable HTTP.
-3. **Genie web app** — Next.js conversational food concierge with live tool traces, cart sync, and explicit checkout approval.
+3. **Genie / Tadka web app** — Next.js conversational food concierge with live tool traces, cart sync, live order tracking, weather mood, and explicit checkout approval.
 
 > **Core rule:** the AI model is never the security boundary. Diet, allergens, budget, prompt-injection defense, restaurant availability, and order confirmation are all enforced in backend code and PostgreSQL.
 
@@ -200,17 +200,19 @@ From [reports/evaluation.json](reports/evaluation.json) (`2026-12-25T09:53:57Z`,
 
 | Feature | Status |
 | --- | --- |
-| Auth, profiles & per-user isolation | **Working** (tested live on Supabase) |
-| Restaurant/menu search, filters & Haversine ETA | **Working** (tested live on Supabase) |
+| Auth, profiles, logout revocation & per-user isolation | **Working** (`POST /api/auth/logout` revokes bearer hash in PostgreSQL) |
+| Restaurant/menu search, filters & Haversine ETA | **Working** (tested live on Supabase; incognito public preview via `GET /api/catalog/public-preview`) |
 | Cart, order lifecycle (`PLACED`→`DELIVERED`) & simulator | **Working** (tested live on Supabase) |
-| Exact 8 MCP tools + Bearer auth + DNS rebinding | **Working** (`test_mcp.py` passing) |
+| Exact 8 MCP tools + Bearer auth + DNS rebinding | **Working** (`stateless_http=True`, `test_mcp.py` passing) |
 | 5 backend guards & 5-min single-use confirmation ID | **Working** (`test_security_guards.py` passing) |
-| Genie multi-turn chat, tool trace & Safety Shield | **Working** (verified with unit tests & build) |
-| Live in-chat `OrderTracker` card (G3) | **Working** (wired to real `/api/orders` & MCP `place_order`) |
+| Genie (Tadka) multi-turn chat, tool trace & Safety Shield | **Working** (verified with unit tests & build) |
+| Live in-chat `OrderTracker` card (G3) | **Working** (auto-refresh polling + `GET /api/orders/{id}/events` SSE stream) |
 | Voice input/output (Web Speech API, no API key) | **Implemented** — requires Chrome/Edge/Safari on HTTPS or localhost |
-| Hinglish, IST meal-mood pill & quick-dial chips | **Implemented** (system prompt + UI ready) |
-| Preference memory from past orders | **Partial** (*Your usuals* reorder rail works; full conversational preference inference not claimed) |
-| Group ordering & weather suggestions | **Not implemented** |
+| Hinglish, IST meal-mood pill & Open-Meteo weather mood | **Working** (keyless live weather API with graceful fallback) |
+| Preference memory from past orders (G2) | **Working** (proactive *"Want your usual?"* banner & reorder rail in Tadka welcome hub) |
+| Login demo credentials panel & security headers | **Working** (1-click Fill & Sign In card on `/login`; `nosniff`, `DENY`, `strict-origin-when-cross-origin`) |
+| CI workflow (`.github/workflows/ci.yml`) | **Configured** (runs backend `pytest` + frontend lint/typecheck/test/build) |
+| Group ordering | **Not implemented** |
 
 ---
 

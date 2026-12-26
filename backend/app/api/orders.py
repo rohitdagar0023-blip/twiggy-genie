@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_principal
@@ -131,6 +134,53 @@ def track_order(
         return get_order(db, principal.user_id, order_id)
     except CommerceError as exc:
         _raise_http(exc)
+
+
+@router.get(
+    "/{order_id}/events",
+    summary="Stream live order status updates (SSE)",
+    description=(
+        "Server-Sent Events stream emitting authoritative order status snapshots using "
+        "Authorization: Bearer authentication (never query-string tokens). Ends cleanly once "
+        "DELIVERED/CANCELLED or after a short serverless-safe cycle."
+    ),
+)
+async def stream_order_events(
+    order_id: uuid.UUID,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    # Verify ownership immediately before opening the event stream.
+    try:
+        initial = sync_order_simulation(db, principal.user_id, order_id)
+    except CommerceError as exc:
+        _raise_http(exc)
+
+    async def event_generator():
+        current = initial
+        for tick in range(4):
+            payload = current.model_dump(mode="json")
+            yield f"event: status\ndata: {json.dumps(payload)}\n\n"
+            if current.status.value in ("DELIVERED", "CANCELLED"):
+                return
+            if tick < 3:
+                await asyncio.sleep(3)
+                try:
+                    current = sync_order_simulation(db, principal.user_id, order_id)
+                except CommerceError as exc:
+                    err_payload = {"code": exc.code, "message": exc.message}
+                    yield f"event: error\ndata: {json.dumps(err_payload)}\n\n"
+                    return
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.post(

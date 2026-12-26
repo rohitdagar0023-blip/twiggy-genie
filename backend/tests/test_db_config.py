@@ -59,6 +59,15 @@ def test_production_environment_requires_database_url_and_secrets():
             eval_token_secret="b" * 32,
         )
 
+    with pytest.raises(ValidationError, match="at least 32 characters"):
+        Settings(
+            _env_file=None,
+            environment="production",
+            database_url="postgresql://u:p@db.example.supabase.co:5432/postgres",
+            jwt_secret_key="too-short",
+            eval_token_secret="b" * 32,
+        )
+
     with pytest.raises(ValidationError, match="must use postgresql"):
         Settings(_env_file=None, database_url="sqlite:///local.db")
 

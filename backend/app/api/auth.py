@@ -1,9 +1,9 @@
 """REST endpoints for user signup, login, profile management, and delivery addresses."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_principal
+from app.api.deps import extract_bearer_token, get_current_principal
 from app.database import get_db
 from app.schemas.auth import (
     AddressCreateRequest,
@@ -19,6 +19,7 @@ from app.services.auth_service import (
     AuthError,
     add_user_address,
     login_user,
+    revoke_token,
     serialize_user_me,
     signup_user,
     update_user_profile,
@@ -49,6 +50,22 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthTokenResp
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
     return AuthTokenResponse(token=token, expires_at=expires_at, user=user)
+
+
+@router.post("/logout")
+def logout(
+    request: Request,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> dict[str, bool]:
+    """Revoke the caller's active bearer token immediately in PostgreSQL."""
+    _ = principal
+    try:
+        raw_token = extract_bearer_token(request.headers.get("Authorization"))
+    except AuthError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    revoked = revoke_token(db, raw_token)
+    return {"ok": True, "revoked": revoked}
 
 
 @router.get("/me", response_model=UserMeResponse)

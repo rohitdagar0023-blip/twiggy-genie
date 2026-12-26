@@ -13,6 +13,7 @@ from app.schemas.commerce import (
     EMPTY_ALLERGEN_NOTICE,
     DishListResponse,
     DishResponse,
+    PublicCatalogPreviewResponse,
     RestaurantListResponse,
     RestaurantMenuResponse,
     RestaurantSummary,
@@ -433,4 +434,120 @@ def get_restaurant_menu(
         enforced_excluded_allergens=dish_result.enforced_excluded_allergens,
         total_dishes=dish_result.total,
         dishes=dish_result.items,
+    )
+
+
+def get_public_catalog_preview(
+    session: Session,
+    *,
+    city: str | None = None,
+    cuisine: str | None = None,
+    q: str | None = None,
+    min_rating: float | None = None,
+    max_price: int | None = None,
+    only_open: bool = False,
+    limit: int = 24,
+    at_time: datetime | None = None,
+) -> PublicCatalogPreviewResponse:
+    """Read-only zero-PII public preview for logged-out homepage/Discover filtering.
+
+    Exposes only non-personal catalog rows (restaurants and dishes) using existing
+    untrusted-text screening and live IST open-hours checks. Cart and ordering
+    endpoints continue to require bearer authentication.
+    """
+    effective_city = city.strip() if city and city.strip() else "Bengaluru"
+    coords = SYNTHETIC_CITY_COORDS.get(effective_city)
+    if coords is None:
+        # Match case-insensitively against known dataset cities
+        for known_city, known_coords in SYNTHETIC_CITY_COORDS.items():
+            if known_city.lower() == effective_city.lower():
+                effective_city = known_city
+                coords = known_coords
+                break
+    user_lat, user_lng = coords if coords is not None else (None, None)
+
+    rest_stmt = (
+        select(Restaurant)
+        .where(func.lower(Restaurant.city) == effective_city.lower())
+        .order_by(Restaurant.rating.desc(), Restaurant.id.asc())
+    )
+    all_city_restaurants = list(session.scalars(rest_stmt))
+    city_restaurant_ids = [r.id for r in all_city_restaurants]
+
+    raw_counts: dict[str, int] = {}
+    if city_restaurant_ids:
+        raw_counts = {
+            str(rid): int(cnt)
+            for rid, cnt in session.execute(
+                select(Dish.restaurant_id, func.count(Dish.id))
+                .where(Dish.restaurant_id.in_(city_restaurant_ids))
+                .group_by(Dish.restaurant_id)
+            ).all()
+        }
+
+    open_count = 0
+    rest_summaries: list[RestaurantSummary] = []
+    q_lower = q.strip().lower() if q and q.strip() else ""
+    cuisine_lower = cuisine.strip().lower() if cuisine and cuisine.strip() else ""
+
+    for rest in all_city_restaurants:
+        summary = _build_restaurant_summary(
+            rest,
+            user_lat,
+            user_lng,
+            at_time=at_time,
+            available_dishes_count=raw_counts.get(rest.id, 0),
+        )
+        if summary.is_currently_open:
+            open_count += 1
+        if cuisine_lower and rest.cuisine.lower() != cuisine_lower:
+            continue
+        if q_lower and q_lower not in rest.name.lower() and q_lower not in rest.cuisine.lower():
+            continue
+        if min_rating is not None and summary.rating < min_rating:
+            continue
+        if only_open and not summary.is_currently_open:
+            continue
+        rest_summaries.append(summary)
+
+    # Dish query restricted to public non-personal attributes
+    dish_stmt = (
+        select(Dish, Restaurant)
+        .join(Restaurant, Restaurant.id == Dish.restaurant_id)
+        .options(selectinload(Dish.allergen_rows))
+        .where(func.lower(Restaurant.city) == effective_city.lower())
+    )
+    if cuisine_lower:
+        dish_stmt = dish_stmt.where(func.lower(Restaurant.cuisine) == cuisine_lower)
+    if q_lower:
+        pattern = f"%{q_lower}%"
+        dish_stmt = dish_stmt.where(
+            func.lower(Dish.name).like(pattern) | func.lower(Restaurant.name).like(pattern)
+        )
+    if min_rating is not None:
+        dish_stmt = dish_stmt.where(Dish.rating >= min_rating)
+    if max_price is not None:
+        dish_stmt = dish_stmt.where(Dish.price <= max_price)
+    if only_open:
+        dish_stmt = dish_stmt.where(Restaurant.is_open.is_(True))
+
+    dish_stmt = dish_stmt.order_by(Dish.rating.desc(), Dish.price.asc(), Dish.id.asc())
+    dish_rows = session.execute(dish_stmt).all()
+
+    dishes: list[DishResponse] = []
+    for dish, rest in dish_rows:
+        item = _build_dish_response(dish, rest, user_lat, user_lng, at_time=at_time)
+        if only_open and not item.restaurant_is_currently_open:
+            continue
+        dishes.append(item)
+
+    capped_limit = max(1, min(limit, 60))
+    return PublicCatalogPreviewResponse(
+        city=effective_city,
+        open_count=open_count,
+        total_restaurants=len(rest_summaries),
+        total_dishes=len(dishes),
+        late_night_cities=["Mumbai", "Hyderabad", "Chennai"],
+        restaurants=rest_summaries[:capped_limit],
+        dishes=dishes[:capped_limit],
     )

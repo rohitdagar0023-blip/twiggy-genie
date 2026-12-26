@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   Clock,
+  CloudSun,
   Flame,
   HeartHandshake,
   Leaf,
@@ -20,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { fetchOrders, fetchRecommendations } from "@/lib/api";
+import { fetchWeatherFoodMood, type WeatherFoodMood } from "@/lib/weather";
 import type {
   Dish,
   OrderResponse,
@@ -254,12 +256,22 @@ export function GenieWelcomeHub({
   const [usuals, setUsuals] = useState<OrderResponse[]>([]);
   const [loading, setLoading] = useState(false);
   const [istMood, setIstMood] = useState<{ badge: string; prompt: string } | null>(null);
+  const [weatherMood, setWeatherMood] = useState<WeatherFoodMood | null>(null);
 
   const firstName = user?.full_name?.trim().split(/\s+/)[0] || null;
 
   useEffect(() => {
     setIstMood(getIstMealMood());
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const city = user?.profile.city ?? "Bengaluru";
+    void fetchWeatherFoodMood(city, controller.signal).then((mood) => {
+      if (!controller.signal.aborted) setWeatherMood(mood);
+    });
+    return () => controller.abort();
+  }, [user?.profile.city]);
 
   useEffect(() => {
     if (!token || !user) {
@@ -339,6 +351,16 @@ export function GenieWelcomeHub({
                   {istMood.badge}
                 </button>
               )}
+              {weatherMood && (
+                <button
+                  type="button"
+                  onClick={() => onSend(weatherMood.prompt)}
+                  className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900 transition hover:border-sky-300 hover:bg-sky-100"
+                >
+                  <CloudSun className="h-3 w-3" />
+                  {weatherMood.badge}
+                </button>
+              )}
             </div>
             <h2 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
               Hey! What are we craving today?
@@ -382,6 +404,41 @@ export function GenieWelcomeHub({
           </div>
         </div>
       </section>
+
+      {/* Proactive Preference Memory from Past Orders (G2) */}
+      {user && usuals.length > 0 && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--accent)]/30 bg-[#fffaf3] px-4 py-3 text-left shadow-xs">
+          <div className="flex items-start gap-2.5">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
+              <RotateCcw className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-xs font-bold text-[var(--ink)]">
+                Want your usual from {usuals[0].restaurant_name}?
+              </p>
+              <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--muted)]">
+                {usuals[0].items
+                  .map((i) => `${i.quantity}× ${i.dish_name_snapshot}`)
+                  .join(", ")}{" "}
+                · re-checked against live prices &amp; safety guards
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              onSend(
+                `Reorder my usual from ${usuals[0].restaurant_name} (${usuals[0].restaurant_id}) using live menu prices: ${usuals[0].items
+                  .map((i) => `${i.quantity}x ${i.dish_name_snapshot} (${i.dish_id})`)
+                  .join(", ")}`,
+              )
+            }
+            className="shrink-0 rounded-xl bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+          >
+            Reorder usual
+          </button>
+        </section>
+      )}
 
       {/* Section 1: A few ideas to get us started (6 cards) */}
       <section aria-labelledby="genie-ideas-heading" className="space-y-3 text-left">

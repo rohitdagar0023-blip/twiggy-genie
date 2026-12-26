@@ -9,6 +9,7 @@ import type {
   OrderListResponse,
   OrderPreviewResponse,
   OrderResponse,
+  PublicCatalogPreviewResponse,
   RecommendationCollection,
   RecommendationsResponse,
   ReorderResponse,
@@ -121,6 +122,13 @@ export async function signupRequest(payload: {
   });
 }
 
+export async function logoutRequest(token: string): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>("/api/auth/logout", {
+    method: "POST",
+    token,
+  });
+}
+
 export async function getMe(token: string): Promise<UserMe> {
   return request<UserMe>("/api/auth/me", { method: "GET", token });
 }
@@ -160,6 +168,27 @@ export async function createAddress(
     method: "POST",
     token,
     body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchPublicCatalogPreview(
+  params: {
+    city?: string;
+    cuisine?: string;
+    q?: string;
+    min_rating?: number;
+    max_price?: number;
+    only_open?: boolean;
+    limit?: number;
+  } = {},
+): Promise<PublicCatalogPreviewResponse> {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== "") qs.set(k, String(v));
+  });
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return request<PublicCatalogPreviewResponse>(`/api/catalog/public-preview${suffix}`, {
+    method: "GET",
   });
 }
 

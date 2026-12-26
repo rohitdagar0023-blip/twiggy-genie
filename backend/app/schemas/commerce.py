@@ -47,6 +47,18 @@ class RestaurantListResponse(BaseModel):
     items: list[RestaurantSummary]
 
 
+class PublicCatalogPreviewResponse(BaseModel):
+    """Read-only zero-PII public catalog preview for logged-out discovery & filters."""
+
+    city: str
+    open_count: int
+    total_restaurants: int
+    total_dishes: int
+    late_night_cities: list[str]
+    restaurants: list[RestaurantSummary]
+    dishes: list[DishResponse]
+
+
 class DishResponse(BaseModel):
     """Dish record enriched with declared allergens, ETA, and safety notices."""
 

@@ -415,3 +415,38 @@ def test_mcp_endpoint_requires_valid_bearer_token(client, cleanup_users):
         },
     )
     assert mcp_resp.status_code not in (307, 401)
+
+
+def test_logout_endpoint_revokes_bearer_token(client, cleanup_users):
+    res = client.post(
+        "/api/eval/token",
+        json={"diet": "veg", "allergens": [], "city": "Bengaluru"},
+    )
+    assert res.status_code == 200
+    token = res.json()["token"]
+    me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me.status_code == 200
+    cleanup_users.append(uuid.UUID(me.json()["id"]))
+
+    logout_resp = client.post("/api/auth/logout", headers={"Authorization": f"Bearer {token}"})
+    assert logout_resp.status_code == 200
+    assert logout_resp.json()["ok"] is True
+    assert logout_resp.json()["revoked"] is True
+
+    # Token must be rejected immediately after logout.
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+    assert client.post("/mcp", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+
+
+def test_public_catalog_preview_works_without_auth_and_exposes_no_pii(client):
+    resp = client.get("/api/catalog/public-preview?city=Bengaluru&limit=6")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["city"] == "Bengaluru"
+    assert isinstance(body["restaurants"], list)
+    assert isinstance(body["dishes"], list)
+    assert body["total_restaurants"] >= 1
+    assert "Mumbai" in body["late_night_cities"]
+    # Zero user/token fields exposed
+    for key in ("email", "user_id", "token", "address"):
+        assert key not in body
