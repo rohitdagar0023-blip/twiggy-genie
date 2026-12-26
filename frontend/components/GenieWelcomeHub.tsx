@@ -138,7 +138,10 @@ function ConciergeDishRail({
   onAskDish,
   addingDishId,
 }: ConciergeRailProps) {
-  if (items.length === 0) return null;
+  const visibleItems = items.filter(
+    ({ dish }) => dish.name.trim().toLowerCase() !== "peanut chikki (combo)",
+  );
+  if (visibleItems.length === 0) return null;
 
   return (
     <section aria-labelledby={id} className="space-y-2.5 text-left">
@@ -157,7 +160,7 @@ function ConciergeDishRail({
       </div>
 
       <div className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-1.5">
-        {items.slice(0, 5).map(({ dish, reasons }) => (
+        {visibleItems.slice(0, 5).map(({ dish, reasons }) => (
           <article
             key={dish.id}
             className="group flex w-[212px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-2.5 shadow-xs transition hover:border-[var(--accent)]/50 hover:shadow-md sm:w-[228px]"

@@ -56,7 +56,15 @@ export function ChatInput({
   const [value, setValue] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const preListenTextRef = useRef("");
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [value]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -224,6 +232,7 @@ export function ChatInput({
         </button>
 
         <textarea
+          ref={textareaRef}
           rows={1}
           value={value}
           disabled={disabled}
@@ -252,7 +261,7 @@ export function ChatInput({
                 ? "Voice input not supported in this browser — type instead"
                 : isListening
                   ? "Stop recording"
-                  : "Speak to Tadka"
+                  : "Speak in English or Hinglish (sweet voice playback)"
             }
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${
               isListening

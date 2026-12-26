@@ -47,6 +47,57 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
 
 const AUTO_SPEAK_KEY = "twiggy_genie_auto_speak";
 
+const PREFERRED_VOICE_PATTERNS = [
+  /neerja/i,
+  /swara/i,
+  /heera/i,
+  /veena/i,
+  /lekha/i,
+  /google\s*हिन्दी/i,
+  /google\s*uk\s*english\s*female/i,
+  /aria/i,
+  /jenny/i,
+  /samantha/i,
+  /karen/i,
+  /moira/i,
+  /serena/i,
+  /natural/i,
+  /female/i,
+];
+
+function formatTextForSweetSpeech(text: string): string {
+  return text
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/\(\s*[RD]\d{3,4}\s*\)/g, "")
+    .replace(/₹\s*/g, "rupees ")
+    .replace(/[#*_`>|~]+/g, " ")
+    .replace(/^\s*[-•]\s*/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function pickSweetVoice(voices: SpeechSynthesisVoice[], preferHindi: boolean): SpeechSynthesisVoice | null {
+  if (!voices.length) return null;
+  if (preferHindi) {
+    const hiNatural = voices.find((v) => /^hi\b/i.test(v.lang) && PREFERRED_VOICE_PATTERNS.some((p) => p.test(v.name)));
+    if (hiNatural) return hiNatural;
+    const hiAny = voices.find((v) => /^hi\b/i.test(v.lang));
+    if (hiAny) return hiAny;
+  }
+  const enInMatches = voices.filter((v) => /^en[-_]IN/i.test(v.lang));
+  for (const pattern of PREFERRED_VOICE_PATTERNS) {
+    const hit = enInMatches.find((v) => pattern.test(v.name));
+    if (hit) return hit;
+  }
+  if (enInMatches.length > 0) return enInMatches[0];
+  const enVoices = voices.filter((v) => /^en\b/i.test(v.lang));
+  for (const pattern of PREFERRED_VOICE_PATTERNS) {
+    const hit = enVoices.find((v) => pattern.test(v.name));
+    if (hit) return hit;
+  }
+  return enVoices[0] ?? voices[0] ?? null;
+}
+
 export interface UseVoiceAssistantResult {
   recognitionSupported: boolean;
   synthesisSupported: boolean;
@@ -86,21 +137,32 @@ export function useVoiceAssistant(): UseVoiceAssistantResult {
   const [isPaused, setIsPaused] = useState(false);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
   const finalTextRef = useRef("");
   const baseTextRef = useRef("");
   const cancelledRef = useRef(false);
 
   useEffect(() => {
     setRecognitionSupported(Boolean(getSpeechRecognitionCtor()));
-    setSynthesisSupported(
+    const hasSynth =
       typeof window !== "undefined" &&
-        "speechSynthesis" in window &&
-        typeof SpeechSynthesisUtterance !== "undefined",
-    );
+      "speechSynthesis" in window &&
+      typeof SpeechSynthesisUtterance !== "undefined";
+    setSynthesisSupported(hasSynth);
     try {
       setAutoSpeakState(localStorage.getItem(AUTO_SPEAK_KEY) === "1");
     } catch {
       // ignore storage errors
+    }
+
+    const loadVoices = () => {
+      if (hasSynth) {
+        voicesRef.current = window.speechSynthesis.getVoices();
+      }
+    };
+    loadVoices();
+    if (hasSynth) {
+      window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
     }
 
     return () => {
@@ -109,7 +171,8 @@ export function useVoiceAssistant(): UseVoiceAssistantResult {
       } catch {
         // ignore
       }
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      if (hasSynth) {
+        window.speechSynthesis.removeEventListener?.("voiceschanged", loadVoices);
         window.speechSynthesis.cancel();
       }
     };
@@ -143,13 +206,24 @@ export function useVoiceAssistant(): UseVoiceAssistantResult {
         setVoiceError("Voice playback is not supported in this browser.");
         return;
       }
-      const cleaned = text.replace(/[#*_`>]+/g, "").trim();
+      const cleaned = formatTextForSweetSpeech(text);
       if (!cleaned) return;
+
+      const hasDevanagari = /[\u0900-\u097F]/.test(cleaned);
+      const voices = voicesRef.current.length > 0 ? voicesRef.current : window.speechSynthesis.getVoices();
+      const chosenVoice = pickSweetVoice(voices, hasDevanagari);
 
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(cleaned);
-      utterance.lang = "en-IN";
-      utterance.rate = 1.02;
+      if (chosenVoice) {
+        utterance.voice = chosenVoice;
+        utterance.lang = chosenVoice.lang;
+      } else {
+        utterance.lang = hasDevanagari ? "hi-IN" : "en-IN";
+      }
+      // Warm, polite, clearly understandable pacing for both English & Hinglish
+      utterance.rate = 0.96;
+      utterance.pitch = 1.07;
       utterance.onstart = () => {
         setSpeakingMessageId(messageId);
         setIsPaused(false);

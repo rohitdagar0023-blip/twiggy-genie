@@ -322,6 +322,7 @@ export default function TwiggyHomePage() {
     (list: RecommendedDishItem[]) => {
       const cap = maxPriceFilter.trim() ? Number(maxPriceFilter) : null;
       return list.filter(({ dish }) => {
+        if (dish.name.trim().toLowerCase() === "peanut chikki (combo)") return false;
         if (openOnly && !dish.restaurant_is_currently_open) return false;
         if (quickOnly && (dish.eta_minutes ?? dish.prep_minutes + 15) > 35) return false;
         if (topRatedOnly && (dish.restaurant_rating ?? dish.rating) < 4.2) return false;

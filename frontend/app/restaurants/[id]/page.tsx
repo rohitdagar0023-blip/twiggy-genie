@@ -122,12 +122,15 @@ export default function RestaurantMenuPage() {
 
   const filteredDishes = useMemo(() => {
     if (!menu) return [];
-    if (category === "combos") return menu.dishes.filter((d) => COMBO_RE.test(d.name));
-    if (category === "veg") return menu.dishes.filter((d) => d.veg_type === "veg");
-    if (category === "egg") return menu.dishes.filter((d) => d.veg_type === "egg");
-    if (category === "nonveg") return menu.dishes.filter((d) => d.veg_type === "nonveg");
-    if (category === "jain") return menu.dishes.filter((d) => d.jain_friendly && d.veg_type === "veg");
-    return menu.dishes;
+    const base = menu.dishes.filter(
+      (d) => d.name.trim().toLowerCase() !== "peanut chikki (combo)",
+    );
+    if (category === "combos") return base.filter((d) => COMBO_RE.test(d.name));
+    if (category === "veg") return base.filter((d) => d.veg_type === "veg");
+    if (category === "egg") return base.filter((d) => d.veg_type === "egg");
+    if (category === "nonveg") return base.filter((d) => d.veg_type === "nonveg");
+    if (category === "jain") return base.filter((d) => d.jain_friendly && d.veg_type === "veg");
+    return base;
   }, [menu, category]);
 
   const grouped = useMemo(
@@ -158,11 +161,15 @@ export default function RestaurantMenuPage() {
       <main className="mx-auto max-w-xl px-4 py-16 text-center">
         <div className="rounded-3xl border border-[var(--border)] bg-white p-8 shadow-sm">
           <h1 className="text-xl font-bold">Sign in to view this menu</h1>
+          <p className="mt-2 text-xs text-[var(--muted)]">
+            Every menu enforces your saved diet and allergen exclusions server-side. You can sign
+            in with the 1-click demo account on the login page.
+          </p>
           <Link
             href="/login"
-            className="mt-4 inline-block rounded-xl bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white"
+            className="mt-4 inline-block rounded-xl bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)]"
           >
-            Log in
+            Log in (Demo available)
           </Link>
         </div>
       </main>

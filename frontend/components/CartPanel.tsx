@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { AlertCircle, Clock, ShoppingBag, X } from "lucide-react";
 import type { CartResponse, OrderPreviewResponse, RecommendedDishItem } from "@/lib/types";
 import { AddOnsShelf } from "./AddOnsShelf";
@@ -40,6 +41,7 @@ export function CartPanel({
   onAddSuggestion,
   onClose,
 }: CartPanelProps) {
+  const [confirmClear, setConfirmClear] = useState(false);
   const hasPreview = Boolean(preview && preview.cart_version === cart.cart_version);
   const deliveryFee = hasPreview ? preview!.delivery_fee : null;
   const packagingFee = hasPreview ? preview!.packaging_fee : null;
@@ -54,6 +56,30 @@ export function CartPanel({
           <h2 className="text-sm font-bold text-[var(--ink)]">Live Cart</h2>
         </div>
         <div className="flex items-center gap-2">
+          {isAuthenticated && cart.items.length > 0 && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                if (!confirmClear) {
+                  setConfirmClear(true);
+                  window.setTimeout(() => setConfirmClear(false), 3000);
+                  return;
+                }
+                setConfirmClear(false);
+                for (const item of cart.items) {
+                  onRemove(item.id);
+                }
+              }}
+              className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition ${
+                confirmClear
+                  ? "bg-red-100 text-red-700"
+                  : "text-[var(--muted)] hover:bg-[#f2ece4] hover:text-red-600"
+              }`}
+            >
+              {confirmClear ? "Clear?" : "Clear"}
+            </button>
+          )}
           <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)] tabular-nums">
             {cart.item_count}
           </span>
