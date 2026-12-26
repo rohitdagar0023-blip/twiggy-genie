@@ -41,9 +41,9 @@ export class ApiError extends Error {
 
 async function request<T>(
   path: string,
-  options: RequestInit & { token?: string | null } = {},
+  options: RequestInit & { token?: string | null; timeoutMs?: number } = {},
 ): Promise<T> {
-  const { token, headers, ...rest } = options;
+  const { token, headers, timeoutMs = 20000, signal: callerSignal, ...rest } = options;
   const finalHeaders = new Headers(headers);
   finalHeaders.set("Accept", "application/json");
   if (rest.body && !finalHeaders.has("Content-Type")) {
@@ -53,19 +53,44 @@ async function request<T>(
     finalHeaders.set("Authorization", `Bearer ${token}`);
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort("timeout"), timeoutMs);
+  const onCallerAbort = () => controller.abort("caller");
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      clearTimeout(timeoutId);
+      throw new ApiError("Request cancelled.", 0, "aborted");
+    }
+    callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+  }
+
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...rest,
       headers: finalHeaders,
+      signal: controller.signal,
       cache: "no-store",
     });
   } catch {
+    if (controller.signal.aborted && controller.signal.reason === "timeout") {
+      throw new ApiError(
+        "Twiggy backend took too long to respond. Please try again in a moment.",
+        0,
+        "timeout",
+      );
+    }
+    if (callerSignal?.aborted) {
+      throw new ApiError("Request cancelled.", 0, "aborted");
+    }
     throw new ApiError(
       `Cannot reach Twiggy backend at ${API_BASE_URL}. Confirm the API server is running.`,
       0,
       "network_error",
     );
+  } finally {
+    clearTimeout(timeoutId);
+    callerSignal?.removeEventListener("abort", onCallerAbort);
   }
 
   if (!response.ok) {

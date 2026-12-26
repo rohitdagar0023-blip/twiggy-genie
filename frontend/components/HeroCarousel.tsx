@@ -78,7 +78,9 @@ export function HeroCarousel({ onLaunchGenie }: HeroCarouselProps) {
   useEffect(() => {
     if (paused) return;
     const timer = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % EDITORIAL_SLIDES.length);
+      if (document.visibilityState === "visible") {
+        setActiveIdx((prev) => (prev + 1) % EDITORIAL_SLIDES.length);
+      }
     }, 6500);
     return () => clearInterval(timer);
   }, [paused]);

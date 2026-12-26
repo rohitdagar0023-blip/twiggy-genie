@@ -110,10 +110,22 @@ export function MessageBubble({
 
   useEffect(() => {
     if (!isOrderActive || !trackedOrderId || !onRefreshOrder) return;
-    const id = window.setInterval(() => {
-      void onRefreshOrder(trackedOrderId);
-    }, 8000);
-    return () => window.clearInterval(id);
+    const tick = () => {
+      if (document.visibilityState === "visible") {
+        void onRefreshOrder(trackedOrderId);
+      }
+    };
+    const id = window.setInterval(tick, 8000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void onRefreshOrder(trackedOrderId);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [isOrderActive, trackedOrderId, onRefreshOrder]);
 
   return (
