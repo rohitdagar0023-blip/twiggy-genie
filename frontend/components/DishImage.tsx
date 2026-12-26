@@ -84,7 +84,7 @@ export function DishImage({
           loading={priority ? "eager" : "lazy"}
           decoding="async"
           priority={priority}
-          quality={80}
+          quality={82}
           sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
           className={`h-full w-full object-cover transition-all duration-300 group-hover:scale-[1.04] ${
             loaded ? "opacity-100" : "opacity-0"

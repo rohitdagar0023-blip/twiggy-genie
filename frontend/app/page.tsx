@@ -75,12 +75,12 @@ const verifiedCuisinePaths = new Set(
 const CUISINE_CARDS: { name: string; image: string; illustration: string; tagline: string }[] = [
   { name: "South Indian", image: "/images/cuisines/south-indian.jpg", illustration: "/images/illustrations/cuisines/south-indian.svg", tagline: "Dosas, idli & sambar" },
   { name: "North Indian", image: "/images/cuisines/north-indian.jpg", illustration: "/images/illustrations/cuisines/north-indian.svg", tagline: "Curries, naan & rice" },
-  { name: "Chinese", image: "/images/cuisines/chinese.jpg", illustration: "/images/illustrations/cuisines/chinese.svg", tagline: "Noodles & wok bowls" },
   { name: "Street Food", image: "/images/cuisines/street-food.jpg", illustration: "/images/illustrations/cuisines/street-food.svg", tagline: "Chaat, rolls & pav" },
   { name: "Healthy", image: "/images/cuisines/healthy.jpg", illustration: "/images/illustrations/cuisines/healthy.svg", tagline: "Salads & millet bowls" },
   { name: "Seafood", image: "/images/cuisines/seafood.jpg", illustration: "/images/illustrations/cuisines/seafood.svg", tagline: "Coastal curries & fry" },
-  { name: "Biryani", image: "/images/cuisines/biryani.jpg", illustration: "/images/illustrations/cuisines/biryani.svg", tagline: "Aromatic dum handis" },
   { name: "Desserts", image: "/images/cuisines/desserts.jpg", illustration: "/images/illustrations/cuisines/desserts.svg", tagline: "Gulab jamun & more" },
+  { name: "Biryani", image: "/images/cuisines/biryani.jpg", illustration: "/images/illustrations/cuisines/biryani.svg", tagline: "Aromatic dum handis" },
+  { name: "Chinese", image: "/images/cuisines/chinese.jpg", illustration: "/images/illustrations/cuisines/chinese.svg", tagline: "Noodles & wok bowls" },
 ];
 
 export default function TwiggyHomePage() {
@@ -643,7 +643,7 @@ export default function TwiggyHomePage() {
                       height={300}
                       loading="lazy"
                       decoding="async"
-                      quality={75}
+                      quality={82}
                       sizes="(max-width: 640px) 45vw, (max-width: 1024px) 23vw, 12vw"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       onError={() =>
