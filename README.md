@@ -22,7 +22,7 @@ It has three parts:
 | Database & Migrations | Supabase PostgreSQL (16 tables) + Alembic (`0001`–`0006`) |
 | AI Agent | Vercel AI SDK + `@ai-sdk/mcp` + Gemini (`gemini-3.5-flash-lite`) |
 | MCP Server | Official MCP Python SDK v2 (`mcp==2.4.1`), Streamable HTTP |
-| Hosting | Vercel (`frontend`) + Render (`backend` & `/mcp`) |
+| Hosting | Vercel (`frontend` & `backend` + `/mcp`, live) · `render.yaml` kept as optional alt |
 
 **Dataset:** 120 restaurants (`R001`–`R120`), 3,000 dishes (`D0001`–`D3000`), 6 cities, 40 sample intents — original IDs preserved verbatim.
 
@@ -207,11 +207,12 @@ From [reports/evaluation.json](reports/evaluation.json) (`2026-12-25T09:53:57Z`,
 | 5 backend guards & 5-min single-use confirmation ID | **Working** (`test_security_guards.py` passing) |
 | Genie (Tadka) multi-turn chat, tool trace & Safety Shield | **Working** (verified with unit tests & build) |
 | Live in-chat `OrderTracker` card (G3) | **Working** (auto-refresh polling + `GET /api/orders/{id}/events` SSE stream) |
-| Voice input/output (Web Speech API, no API key) | **Implemented** — requires Chrome/Edge/Safari on HTTPS or localhost |
+| Voice input/output (Web Speech API, no API key) | **Implemented** — sweet English/Hinglish voice selection, requires Chrome/Edge/Safari on HTTPS or localhost |
 | Hinglish, IST meal-mood pill & Open-Meteo weather mood | **Working** (keyless live weather API with graceful fallback) |
 | Preference memory from past orders (G2) | **Working** (proactive *"Want your usual?"* banner & reorder rail in Tadka welcome hub) |
 | Login demo credentials panel & security headers | **Working** (1-click Fill & Sign In card on `/login`; `nosniff`, `DENY`, `strict-origin-when-cross-origin`) |
 | CI workflow (`.github/workflows/ci.yml`) | **Configured** (runs backend `pytest` + frontend lint/typecheck/test/build) |
+| Food & cuisine photography (`46/46` dishes + `8/8` cuisines) | **Working** (`3,000` rows mapped locally with honest combo disclosures & credits) |
 | Group ordering | **Not implemented** |
 
 ---
@@ -229,8 +230,10 @@ From [reports/evaluation.json](reports/evaluation.json) (`2026-12-25T09:53:57Z`,
 
 ## Deployment & Submission Checklist
 
-- **Render (backend + `/mcp`):** `render.yaml`, health check `/health`, Supabase Transaction Pooler (`port 6543`) + `DB_USE_NULL_POOL=true`, `CORS_ORIGINS`, `MCP_ALLOWED_HOSTS`, `MCP_ALLOWED_ORIGINS`.
-- **Vercel (frontend):** root dir `frontend`, env vars `NEXT_PUBLIC_API_URL`, `TWIGGY_BACKEND_URL`, `TWIGGY_MCP_URL`, server-only `GEMINI_API_KEY`, `GEMINI_MODEL`.
+- **Vercel (both live):**
+  - Frontend (`twiggy-genie`): root dir `frontend`, env vars `NEXT_PUBLIC_API_URL`, `TWIGGY_BACKEND_URL`, `TWIGGY_MCP_URL`, server-only `GEMINI_API_KEY`, `GEMINI_MODEL`.
+  - Backend + `/mcp` (`twiggy-genie-9d5n`): root dir `backend`, Supabase IPv4 Transaction Pooler (`aws-1-eu-west-1.pooler.supabase.com:6543`) + `DB_USE_NULL_POOL=true`, 64-char `JWT_SECRET_KEY`/`EVAL_TOKEN_SECRET`, `CORS_ORIGINS`, `MCP_ALLOWED_HOSTS`, `MCP_ALLOWED_ORIGINS`.
+- **Render (optional alternative):** `render.yaml` retained with health check `/health`.
 - Full steps: [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 - [x] Public GitHub repo with no `.env`, API keys, or secrets committed

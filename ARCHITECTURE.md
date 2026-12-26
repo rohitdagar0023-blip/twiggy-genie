@@ -1,4 +1,4 @@
-# Twiggy Genie — System Architecture
+# Twiggy Genie (Tadka) — System Architecture
 
 ## 1. End-to-End Topology
 
@@ -6,12 +6,14 @@
 ┌────────────────────────────────────────────────────┐
 │  Browser (User)                                    │
 │  Next.js 16 Client UI · Tailwind CSS v4            │
-│  Login, Signup, Onboarding, Chat, Discover,        │
-│  Menu, Cart, Orders, Tracking, Profile             │
+│  Homepage (public preview & filters), Login        │
+│  (1-click Demo card), Signup, Onboarding, Tadka    │
+│  Chat, Discover, Menu, Cart, Orders, Profile       │
 └───────────────────┬────────────────────────────────┘
                     │ HTTPS (HttpOnly cookie for /api/chat)
 ┌───────────────────▼────────────────────────────────┐
-│  Next.js Server Layer (Vercel)                     │
+│  Next.js Server Layer (Vercel · twiggy-genie)      │
+│  - Security headers (nosniff, DENY, Referrer)      │
 │  - /api/auth/session   (HttpOnly twiggy_session)   │
 │  - /api/conversations  (user-isolated store)       │
 │  - /api/chat -> lib/agent.ts (runGenieAgent)       │
@@ -19,15 +21,17 @@
 │      - lib/mcp-client.ts (Streamable HTTP client)  │
 └──────────┬─────────────────────────────────────────┘
            │ Authorization: Bearer <token>
-           │ Streamable HTTP -> exact /mcp
+           │ Streamable HTTP -> exact /mcp (stateless_http=True)
 ┌──────────▼─────────────────────────────────────────┐
-│  FastAPI Backend (Render · Python 3.12)            │
+│  FastAPI Backend (Vercel · twiggy-genie-9d5n)      │
 │                                                    │
 │  ┌─────────────────────┐  ┌──────────────────────┐ │
 │  │ Commerce REST API   │  │ MCP Server (SDK v2)  │ │
 │  │ app/api/ (/api/...) │  │ app/mcp/ (/mcp)      │ │
-│  │ Auth, Eval, Catalog,│  │ Exact 8 tools        │ │
-│  │ Cart, Orders        │  │ DNS rebinding ON     │ │
+│  │ Auth + Logout, Eval,│  │ Exact 8 tools        │ │
+│  │ Public Preview,     │  │ stateless_http=True  │ │
+│  │ Catalog, Cart,      │  │ json_response=True   │ │
+│  │ Orders + SSE events │  │ DNS rebinding ON     │ │
 │  └──────────┬──────────┘  └──────────┬───────────┘ │
 │             └────────────┬───────────┘             │
 │                          ▼                         │
@@ -43,7 +47,9 @@
                   ┌────────▼────────┐
                   │ Supabase        │
                   │ PostgreSQL      │
-                  │ (16 tables)     │
+                  │ (IPv4 Pooler    │
+                  │  port 6543,     │
+                  │  16 tables)     │
                   └─────────────────┘
 ```
 
@@ -86,6 +92,8 @@
    - Passwords hashed with Argon2id (`pwdlib`).
    - Opaque CSPRNG bearer tokens (`secrets.token_urlsafe(32)`) stored only as SHA-256 digests in `access_tokens.jti_hash`.
    - `POST /api/eval/token` accepts an unwrapped JSON profile (`budget` defaults to `500`), creates a fresh isolated user + synthetic city coordinates, and returns exact `{"token": "..."}`.
+   - `POST /api/auth/logout` immediately revokes the caller's bearer token hash (`revoked_at`) in PostgreSQL; `config.py` enforces `>= 32` char length for `JWT_SECRET_KEY` and `EVAL_TOKEN_SECRET` in production.
+   - `GET /api/catalog/public-preview` provides zero-PII read-only discovery for logged-out visitors while keeping untrusted-text screening enabled and all cart/order routes auth-gated.
    - Browser chat uses an `HttpOnly`, `SameSite=Lax` cookie (`twiggy_session`); MCP tools never accept `user_id`.
 2. **Independent Backend Guards (`backend/app/services/`):**
    - `diet_guard.py`: enforces saved profile diet (`veg`, `jain`, `eggetarian`, `nonveg`); caller arguments can narrow, never widen.
@@ -95,12 +103,14 @@
    - `confirmation_guard.py`: random single-use hashed IDs, 5-min expiry, invalidated on every cart mutation, `SELECT ... FOR UPDATE` + atomic conditional `UPDATE`, backed by DB `UNIQUE(orders.confirmation_id)`.
 3. **MCP Transport Security:**
    - Official MCP SDK v2 (`mcp==2.4.1`), Streamable HTTP mounted at exact `/mcp` (`streamable_http_path="/"` + exact-path normalization preventing `307`).
-   - `TransportSecuritySettings` keeps DNS rebinding protection **always enabled** (`enable_dns_rebinding_protection=True`, `validate_host=True`, `validate_origin=True`), auto-allowing `RENDER_EXTERNAL_HOSTNAME`.
+   - Configured with **`stateless_http=True, json_response=True`** so serverless multi-Lambda deployments on Vercel never lose MCP session state between requests.
+   - `TransportSecuritySettings` keeps DNS rebinding protection **always enabled** (`enable_dns_rebinding_protection=True`, `validate_host=True`, `validate_origin=True`), auto-allowing configured hosts and `RENDER_EXTERNAL_HOSTNAME`.
 4. **Orchestrator-Level Confirmation Gate & Concierge UX (`frontend/lib/genie-prompt.ts`, `agent.ts`, `/chat`):**
    - Blocks remote `place_order` invocation unless the latest user message is an explicit affirmative (and two confirmations above ₹2,000).
    - `OrderPreviewResponse` exposes both `confirmation_token` and computed alias `confirmation_id`.
    - Multi-user conversation persistence is backed by Supabase PostgreSQL (`conversations` + `conversation_messages`) scoped to authenticated `user_id`.
-   - Live in-chat `OrderTracker` card (**G3**), Safety Shield strip (with prompt-injection ignored badge), browser Web Speech API voice in/out (zero extra API key), Hinglish mirroring, and IST meal-mood greeting.
+   - Live in-chat `OrderTracker` card (**G3**) with auto-refresh polling + **`GET /api/orders/{order_id}/events`** Bearer-auth SSE stream, proactive *"Want your usual?"* memory (**G2**), keyless Open-Meteo live weather mood, Safety Shield strip (with prompt-injection ignored badge), sweet English/Hinglish Web Speech API voice in/out, and IST meal-mood greeting.
+   - Automated checks configured in `.github/workflows/ci.yml` (backend `pytest` + frontend `lint`, `typecheck`, `test`, `build`).
 
 ---
 
@@ -110,8 +120,9 @@
 | --- | --- | --- |
 | **Deterministic guards in Python/PostgreSQL instead of prompt-only rules** | Prompt injections (`R007`–`R118`) and hallucinations cannot bypass diet, allergen, budget, or confirmation checks. | Slightly more service code and one extra DB round-trip during `preview_order` / `place_order`. |
 | **5-minute single-use hashed `confirmation_id` bound to `cart_version`** | Prevents stale-cart checkouts, replay attacks, cross-user reuse, and duplicate orders (enforced by `UNIQUE(orders.confirmation_id)`). | Requires users to re-preview if they edit the cart or wait > 5 minutes. |
-| **Commerce API + MCP Server in one FastAPI process** | Single Render deployment, shared SQLAlchemy service layer, zero duplicate business logic between REST and `/mcp`. | Scaling `/mcp` independently later would require splitting it into a separate service. |
+| **Commerce API + MCP Server in one FastAPI process** | Single backend deployment (`twiggy-genie-9d5n`), shared SQLAlchemy service layer, zero duplicate business logic between REST and `/mcp`. | Scaling `/mcp` independently later would require splitting it into a separate service. |
+| **Stateless Streamable HTTP MCP (`stateless_http=True, json_response=True`)** | Prevents `unknown or expired session ID` failures across concurrent Vercel serverless Lambdas while keeping Bearer auth & DNS rebinding active. | Drops long-lived in-memory MCP session push notifications in favor of REST/SSE order tracking. |
 | **Exact 8 MCP tools (no `remove_from_cart` / `update_cart_qty` tool)** | Strictly obeys the hackathon MCP contract (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`). | Removing or decrementing an existing line item uses the synchronized Live Cart panel UI rather than an MCP call. |
-| **Browser Web Speech API instead of cloud STT/TTS** | Zero extra API keys, zero audio storage costs, instant local preview, and clean fallback messaging when unsupported. | Works best in Chrome/Edge/Safari on HTTPS/localhost; Firefox lacks `SpeechRecognition`. |
-| **Curated local cuisine fallbacks for unphotographed dishes** | Zero broken images, zero external/LLM-invented URLs, zero false restaurant photos, and honest attribution (`image-credits.json`). | Individual photos for all 46 base dishes remain a future asset upgrade (all 3,000 dishes render clean fallbacks today). |
-| **Supabase PostgreSQL `NullPool` option (`DB_USE_NULL_POOL=true`)** | Plays cleanly with Supabase Transaction Pooler (port `6543`) on serverless/Render restarts without exhausting connections. | Slightly higher per-request connection handshake latency vs. a persistent local pool. |
+| **Browser Web Speech API instead of cloud STT/TTS** | Zero extra API keys, zero audio storage costs, automatic sweet English/Hinglish voice selection, and clean fallback messaging when unsupported. | Works best in Chrome/Edge/Safari on HTTPS/localhost; Firefox lacks `SpeechRecognition`; voice quality depends on device-installed voices. |
+| **Local verified photography for all 46 base dishes & 8 cuisines** | Zero broken images, zero external/LLM-invented URLs, zero false restaurant logos, exact combo disclosures, and honest attribution (`image-credits.json`). | `Peanut Chikki (Combo)` is hidden in discovery UI rails while preserved in PostgreSQL so the 3,000-row dataset and peanut allergen traps remain intact. |
+| **Supabase PostgreSQL IPv4 Pooler (`6543`) + `NullPool`** | Avoids IPv6-only direct host failures on Vercel serverless and prevents connection exhaustion across Lambda restarts. | Slightly higher per-request connection handshake latency vs. a persistent local pool. |
